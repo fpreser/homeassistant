@@ -284,6 +284,10 @@ prometheus:
       - light
       - binary_sensor
       - sensor
+      # climate : consignes/températures/modes Evohome, clims Panasonic, ViCare
+      # switch : état marche/arrêt des prises Fibaro et des clims (≈ 80 entités)
+      - climate
+      - switch
 
 # Automation and Scripting
 automation: !include automations.yaml

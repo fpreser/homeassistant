@@ -324,7 +324,7 @@ Les 3 pieces forment **un seul volume ouvert** (pas de porte). Une **cassette a 
 | Salon | 05:00/20, 07:30/16, 17:00/20, 23:00/19 | 12:00/20 puis 23:00/19 (sans creux, modifie fin de soiree) | 07:00/20, 23:00/18 |
 | Cuisine | 05:00/20, 07:30/16, 17:00/19, 23:00/18,5 | 12:00/**19**, 14:00/16 | 07:00/19, 23:00/18 |
 | Salle à manger | 05:00/19, 07:30/16, 17:00/18, 23:00/16 | 12:00/18, 14:00/16 | 07:00/18, 23:00/16 |
-| Salle de Bain | 04:30/22, 07:30/17 | idem | 07:00/18, 20:00/17 |
+| Salle de Bain | 04:30/22, 07:30/17 | idem | 07:00/18, 20:00/17 (remplace le 20/11, voir plus bas) |
 
 - Horaires identiques pour Salon, Cuisine et Salle à manger ; les **valeurs** different : le Salon pilote (20/19 °C), la Salle à manger se stabilise seule vers 18 °C grace au Salon (elle n'a jamais atteint 20 °C) et la Cuisine flottait pres de sa consigne (60-76 % du temps sous 20 °C le matin et le soir) donc appelait la chaudiere en continu.
 - Depart du matin avance de 05:30 a 05:00 et fin de chauffe a **07:30** au lieu de 08:00 : meme duree (2 h 30), sans gaz en plus. Montee mesuree ≈ 0,6 °C/h (salon, cuisine) : a 06:30 le 17/11 : Salon 19,8, Cuisine 18,8, Salle à manger 17,9, Salle de Bain 19,6 °C.
@@ -333,11 +333,48 @@ Les 3 pieces forment **un seul volume ouvert** (pas de porte). Une **cassette a 
 - **Complements du 2026-11-17 (fin de soiree)** :
   - **Hall Entree 18 → 17 °C** (lun-ven 05:30/17, 07:00/16, 17:00/17, 22:00/16 ; sam-dim 08:00/17, 22:00/16) : sans cassette a bois il plafonne a 17,5-17,8 °C et n'atteint jamais 18 ; il etait sous sa consigne pendant 107 des 125 minutes de bruleur du soir (17h-23h). Sauvegarde de l'ancien planning : `evohome_hall_20261117_avant17.json`.
   - **Salon, mercredi** : plage 12:00-14:00 etendue a toute l'apres-midi (12:00/20 puis 23:00/19, plus de creux a 14:00). Appui : la prise TV du salon (`sensor.salon_prise_tv_power`, veille ~50 W, allumee > 90 W) montre la TV en marche les mercredis 28/10, 04/11 et 11/11 d'environ 12:00-13:00 jusqu'a 16:00-17:00 (3 mercredis sur 3 ; stats long terme de l'ancienne base). Cuisine et Salle à manger gardent leur plage 12:00-14:00. Les jeudis 29/10, 05/11 et 12/11 montrent aussi la TV l'apres-midi (a confirmer avec Fabien : quelqu'un est-il a la maison le jeudi apres-midi ?). Ancien planning du Salon : `evohome_schedules_20261117_2330.json`.
-- Non modifies : chambres, Hall Nuit, Polyvalent, Bureau Fabien, WC Bas, Ch Amis (etage 1 jamais sous consigne).
+- Non modifies le 17/11 : chambres, Hall Nuit, Polyvalent, Bureau Fabien, WC Bas, Ch Amis (etage 1 jamais sous consigne). Polyvalent, WC Bas, Bureau Fabien et Cuisine ont ete modifies ensuite : voir « Ajustements du 20 au 22/11/2026 ».
 - **Mesures de reference et comparaison future** : `config/evohome_backups/baseline_avant_matin_20261117.md` (T a 05:30-07:30, bruleur, kWh radiateurs). A refaire dans 2-3 matins ; si la Cuisine reste sous 19 °C a 06:30, avancer son depart a 04:30.
 - Piege MCP : avec l'agent `ha-agent`, `ha_call_service` prend `service_data` (chaine JSON), pas `data` ; apres une ecriture, lancer `pyscript.evohome_fetch_schedules` puis relire `sensor.evohome_sched_*`.
 
 **Radiateurs electriques d'appoint** (voir plus bas) : le radiateur de la Salle de bain tourne le matin vers 06:18-06:55 (~1,3 kW, 0,3-0,6 kWh) et le soir 12-60 min : il complete le chauffage central quand la piece est froide (19,6 °C a 06:30 le 17/11). Le demarrage a 04:30 devrait le faire moins tourner le matin (a verifier).
+
+### Ajustements du 20 au 22/11/2026
+
+**Plannings en vigueur au 2026-11-22** pour les zones modifiees (heure/consigne °C) :
+
+| Zone | Semaine | Sam, dim | Date | Sauvegarde de l'ancien planning |
+|---|---|---|---|---|
+| Hall Entree | 05:30/17, 07:00/16, 17:00/17, 22:00/16 | 08:00/17, 22:00/16 | 20/11 (reapplique) | `evohome_hall_20261117_avant17.json` |
+| Salle de Bain | 04:30/22, 07:30/16 | 07:00/17, 20:00/16 | 20/11 (reapplique) | `evohome_sdb_20261120_avant.json` |
+| Polyvalent | lun/mar/jeu/ven 07:00/16, 17:00/19, 20:00/18 ; mer 07:00/16, 12:00/19, 20:00/18 | 07:00/19, 20:00/18 | 20/11 | `evohome_wc_polyvalent_20261120_avant.json` |
+| Cuisine | **04:30**/20 (au lieu de 05:00), reste inchange | inchange | 21/11 | `evohome_cuisine_20261121_avant.json` |
+| Bureau Fabien | mercredi identique aux autres jours (12:00/15) | inchange | 21/11 | `evohome_bureau_20261121_avant.json` |
+| WC Bas | **16 °C fixe**, tous les jours (un seul creneau 07:00/16) | idem | 22/11 | `evohome_wc_20261122_avant16.json` |
+
+- **Plannings qui n'avaient pas tenu** : le 20/11, le relevé de 04:00 montrait que les changements du 17/11 pour Hall Entree (encore a 18 °C) et Salle de Bain n'etaient pas en place (cause inconnue, rien dans le journal). Ils ont ete reecrits le 20/11 au soir et ont tenu au relevé suivant. Toujours relire `sensor.evohome_sched_*` apres une ecriture.
+- **Piege constate le 22/11 (WC Bas)** : un planning a un seul creneau a **00:00** a ete accepte (tache Honeywell « succeeded », relu correct) puis remplace par l'ancien planning dans le cloud une quinzaine de minutes plus tard, sans erreur ; la consigne en cours de la zone n'a jamais change. Reecrit avec un creneau unique a **07:00** : planning conserve, et la consigne en cours est passee a 16 °C apres un redemarrage de HA. Eviter les creneaux a 00:00 ; apres une ecriture, verifier aussi `target_heat_temperature` (attribut `status.setpoint_status` de `climate.*`) et relire le planning 15-20 min plus tard. Le redemarrage n'est peut-etre pas la cause du passage a 16 °C (la consigne a pu etre mise a jour au meme moment), cause non etablie.
+- **WC Bas, historique** : 17 °C fixe jusqu'au 20/11, puis le planning du Hall Entree (17/16 °C), puis 16 °C fixe le 22/11. Avec 17 °C fixe et un Hall a 18-19 °C, le WC restait a 17,5-18,8 °C sans jamais demander de chaleur. Avec le gel (21-22/11, ext. −1,5 a 4 °C), la pente 1,2 et un Hall a 16-17 °C, il est reste a 15,8-16,6 °C et **n'atteignait jamais 17 °C** : le 22/11 il etait sous sa consigne pendant 651 min et etait la **seule zone en demande pendant 132 min de bruleur** (relais tout ou rien : chaque demande chauffe aussi le 1er etage). La nuit, il tient 16,2-16,4 °C sans bruleur, d'ou la consigne fixe a 16 °C.
+- **Polyvalent** : il depassait sa consigne de ≈ 0,6 °C (chaleur des tuyaux du 1er etage) ; planning calque sur Ch Louis, sans chauffe le matin.
+- **Pente de la courbe de chauffe Viessmann 1,4 → 1,2** (21/11 13:17, `number.e3_vitodens_200_0419_heating_curve_slope`) : temperature de depart ≈ 4-5 K plus basse. **Essai a evaluer sur la semaine du 23 au 29/11** (audit chauffage), en tenant compte des changements de Cuisine et de WC. Criteres : a 06:30 Cuisine ≥ 19,5, Salon ≥ 20, Salle a manger ≥ 18. Retour arriere : remettre 1,4.
+- **Premier resultat** : le 22/11 (ext. moyenne 0,8 °C), ≈ 2,4 m³ de gaz de chauffage a 20:30 contre 4,8 m³ le 14/11 (ext. 1,3 °C), et aucun bruleur la nuit du 21 au 22/11 a −1,5 °C.
+- **Alertes chaudiere** (21/11) : `automation/ChaudiereNormalNuit.yaml` (chaudiere en « normal » > 90 min la nuit sans zone en deficit) et `automation/ChaudiereReduitMaisonFroide.yaml` (chaudiere en « reduit » 2 h alors que la maison refroidit).
+
+### Bilan de l'essai pente 1,2 et ajustements du 28/11/2026
+
+**Bilan (donnees Prometheus, semaine du 21/11 13:20 au 28/11 comparee a la semaine precedente en pente 1,4)** : criteres de 06:30 tenus 5 matins sur 5 (ext. −0,7 a −6,2 °C) ; gaz de chauffage **0,30 m³ par degre-jour** (base 18) contre 0,31 avant, donc pas d'economie mesurable mais pas de surconsommation ; cycles de 2 min ou moins : 74 % → 15 % ; depart median 47 → 49 °C (temps beaucoup plus froid). **Pente 1,2 conservee.** Le circulateur tourne en continu sous 0 °C ext. (logique de pompe Viessmann liee a la consigne reduite de 3 °C ; ≈ 0,9 kWh/j d'electricite). Un mode « jour de conge » (planning du week-end) coute ≈ 2,5 m³ de gaz par jour de semaine par gel.
+
+**Plannings modifies le 28/11** (heure/consigne °C ; sauvegarde de l'ancien : `evohome_salon_cuisine_sam_polyvalent_20261128_avant.json`, format `{capteur: {zone_name, schedule}}`) :
+
+| Zone | Semaine | Sam, dim | Changement |
+|---|---|---|---|
+| Salon | 05:00/20, 07:30/16, 17:00/20, 23:00/**18,5** ; mer 05:00/20, 07:30/16, 12:00/20, 23:00/18,5 | 07:00/20, 23:00/18 | nuit de semaine 19 → 18,5 |
+| Salle à manger | **identique au Salon** | **identique au Salon** | meme zone ouverte que le Salon : avant 19/16/18/16 en semaine et 18/16 le week-end |
+| Cuisine | 04:30/20, 07:30/16, 17:00/19, 23:00/**18** ; mer + 12:00/19, 14:00/16 | 07:00/19, 23:00/18 | nuit de semaine 18,5 → 18 |
+| Polyvalent | 07:00/16, 17:00/19, 20:00/**17** ; mer 12:00/19 au lieu de 17:00 | 07:00/19, 20:00/**17** | nuit 18 → 17 |
+
+- **Alerte « radiateur qui ne ferme pas »** (28/11) : `config/pyscript/evohome_vanne_ouverte.py`, toutes les 10 min ; notifie (persistante + push discret) quand une zone est ≥ 2 °C au-dessus de sa consigne, a pris ≥ 1,5 °C en 2 h sans changement de consigne et est seule a monter (pas la cassette ni le soleil), 2 controles de suite. Salle de Bain exclue (bains/douches). Etat : `sensor.evohome_vanne_suspecte`. Simulee sur 22-28/11 : 6 alertes (4 Ch Emma, 2 WC Bas), aucune fausse alerte. Origine : Ch Emma montait a 21-22 °C pour 18 sans derogation ni appareil electrique ; tete retiree/remise et tige de vanne actionnee le 28/11.
+- La Salle à manger demandera plus de chaleur qu'avant (20 °C le matin et le soir, 18,5 la nuit au lieu de 16) ; en contrepartie les nuits du Salon, de la Cuisine et du Polyvalent baissent. A comparer sur une semaine : gaz par degre-jour (reference 0,30 m³) et T a 06:30.
 
 ### Sauvegarde et restauration
 
@@ -353,7 +390,7 @@ Les 3 pieces forment **un seul volume ouvert** (pas de porte). Une **cassette a 
 - Integration **ViCare** dans HA
 - **`water_heater.vicare_water`** : chauffe-eau (temperature actuelle, consigne)
 - **`sensor.temperature_chauffe_eau`** : template sensor extrayant `current_temperature` depuis `water_heater.vicare_water`
-- **`climate.vicare_heating`** : controle de la chaudiere (mode auto/standby, courbe de chauffe slope=1.4 shift=0)
+- **`climate.vicare_heating`** : controle de la chaudiere (mode auto/standby, courbe de chauffe slope=1.2 shift=0 depuis le 2026-11-21, 1.4 avant)
 - Combustible = **propane en citerne** (Antargaz) ; les sensors `vicare_*_gas_consumption_*` sont en « m³ » equivalent gaz naturel (1 m³ ≈ 1,6 L de propane, voir docs/01). Consommation integree dans l'energy dashboard (chauffage + eau chaude separes)
 
 ### Sensors Vicare cles

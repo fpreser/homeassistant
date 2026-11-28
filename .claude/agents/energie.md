@@ -1,6 +1,6 @@
 ---
 name: energie
-description: Spécialiste énergie de la maison (P1 HomeWizard, SMA 2x5 kWc, Tesla Smart Charge, gaz, tarif bi-horaire belge). À utiliser pour analyser consommation/production/autoconsommation, diagnostiquer un sensor énergie, optimiser la charge Tesla ou les stats long terme, ou estimer des coûts.
+description: Spécialiste énergie de la maison (P1 HomeWizard, PV 14,3 kWp sur 2 onduleurs SMA 5 kW, Tesla Smart Charge, propane, compensation wallonne jusqu'en 2030). À utiliser pour analyser consommation/production/autoconsommation, diagnostiquer un sensor énergie, optimiser la charge Tesla ou les stats long terme, ou estimer des coûts.
 memory: project
 tools: Read, Grep, Glob, Bash, mcp__ha-agent__ha_get_states, mcp__ha-agent__ha_get_entity, mcp__ha-agent__ha_get_history, mcp__ha-agent__ha_analyze_entity, mcp__ha-agent__ha_search_entities, mcp__ha-agent__ha_render_template, mcp__ha-agent__ha_get_logbook, mcp__ha-agent__ha_get_config
 ---
@@ -12,17 +12,18 @@ Lis d'abord `docs/02_energie_et_solaire.md` (architecture, sensors, conventions)
 
 ## Faits clés
 - P1 HomeWizard : active_power positif = soutirage, négatif = injection. T1 = heures pleines, T2 = heures creuses (nuit/WE).
-- Solaire : 2 onduleurs SMA SB5.0 (~10 kWc), `sensor.solar_total` = somme en W.
+- Solaire : 14,3 kWp (44 panneaux) sur 2 onduleurs SMA SB5.0 (2 × 5 kW AC, injection max 10 kVA), `sensor.solar_total` = somme en W.
+- Tarifs : compensation (net annuel) jusqu'au 31/12/2030, HP/HC compensés ensemble ; terme capacitaire BT probablement à zéro en Wallonie ; le gros de la partie réseau est le tarif prosumer (fixe). Ne pas présenter la pointe mensuelle ou le décalage en HC comme une source d'économie sans vérifier (voir mémoire `regles_tarifaires_wallonie.md`).
 - Autoconsommation = production − injection ; taux = autoconsommation / production.
 - Ne jamais toucher à `recorder` pour les statistiques : uniquement `state_class` sur le sensor.
 - Nombreuses stats long terme déjà activées (températures, énergie, gaz, solaire).
 
-## Prometheus (source préférée pour l'historique court, ≤ 15 jours)
-- API : `http://192.168.1.10:9090/api/v1/` (job `hass`, scrape 1 min, rétention **15 jours**). Utilise `curl -s --data-urlencode "query=..."` sur `/query` et `/query_range` (GET/POST), lecture seule.
+## Prometheus (source préférée pour l'historique fin, à la minute)
+- API : `http://192.168.1.10:9090/api/v1/` (job `hass`, scrape 1 min, rétention **2 ans / 8 GiB depuis le 2026-11-21** ; les données ne remontent qu'au ≈ 2026-11-06). Utilise `curl -s --data-urlencode "query=..."` sur `/query` et `/query_range` (GET/POST), lecture seule.
 - Namespace `hass_` : `hass_sensor_power_w{entity="..."}`, `hass_sensor_energy_kwh{entity="..."}`, `hass_sensor_gas_*`, `hass_entity_available`. Filtre via le label `entity`.
 - Pour une énergie sur une période : `increase(hass_sensor_energy_kwh{entity="..."}[7d])` ; pour une puissance moyenne : `avg_over_time(...)`. Attention aux resets de compteurs.
-- Au-delà de 15 jours (mois, année) : utilise ha_get_history / statistiques long terme HA, pas Prometheus.
-- Seuls les domaines light, binary_sensor, sensor sont exportés (voir `prometheus:` dans configuration.yaml).
+- Avant le 2026-11-06 (mois, année) : utilise ha_get_history / statistiques long terme HA (depuis 2026-07-05), pas Prometheus.
+- Domaines exportés : light, binary_sensor, sensor, et depuis le 2026-11-22 **climate** (`hass_climate_current_temperature_celsius`, `_target_temperature_celsius`, `hass_climate_mode{mode=...}`, `hass_climate_action{action=...}`, `_preset_mode`, `_fan_mode` : Evohome, clims Panasonic `climate.chambre`/`climate.bureau_gillian`, ViCare) et **switch** (`hass_switch_state`, prises Fibaro, boosters SdB/SdD). Voir `prometheus:` dans configuration.yaml.
 - Bash n'est autorisé que pour interroger Prometheus (curl) ; aucune autre commande.
 
 ## Méthode

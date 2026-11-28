@@ -121,7 +121,7 @@ Tous les sensors P1 et SMA ont `state_class` natif depuis leur integration HA. L
 - **Taux d'autosuffisance** : (production - export) / consommation totale
 - **Production solaire par periode** : via `total_yield` (increment entre deux dates)
 - **Correlation production/meteo** : `daily_yield` vs `vicare_outside_temperature`
-- **Pic de consommation** : `peak_demand_current_month` = tarif capacitaire belge
+- **Pic de consommation** : `peak_demand_current_month` = pointe quart-horaire du mois. Elle sert au tarif capacitaire en Flandre ; en Wallonie (ORES) le terme capacitaire basse tension est prévu à zéro pour 2026-2029 (à confirmer), donc elle sert surtout à surveiller la charge du disjoncteur
 
 Exemples de questions a poser a l'agent :
 > "Quel est mon taux d'autoconsommation solaire ce mois vs le mois dernier ?"
