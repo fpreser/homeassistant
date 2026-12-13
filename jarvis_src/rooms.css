@@ -1,0 +1,13 @@
+/* ---------- Jarvis : indicateurs des tuiles de pièce ---------- */
+.room-ind{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px;position:relative;z-index:1;pointer-events:none;max-width:calc(100% - 8px)}
+.ri{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:500;letter-spacing:.01em;padding:3px 8px 3px 7px;border-radius:10px;background:var(--concave);box-shadow:var(--sunken-sm);color:var(--muted);white-space:nowrap}
+.ri i{width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
+.ri-heat{color:var(--hot)}.ri-heat i{animation:riPulse 1.6s ease-in-out infinite}
+.ri-ok{color:var(--good)}
+.ri-warm{color:var(--warn)}
+.ri-cold{color:var(--aqua)}
+.ri-cover.open,.ri-roof.open{color:var(--ink)}
+.ri-cover:not(.open) i,.ri-roof:not(.open) i{background:transparent;box-shadow:inset 0 0 0 1.3px currentColor}
+.ri-roof.rain{color:var(--bad)}
+.ri.moving i{animation:riPulse .8s ease-in-out infinite}
+@keyframes riPulse{50%{opacity:.25}}

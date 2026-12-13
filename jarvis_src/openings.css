@@ -1,0 +1,15 @@
+/* ---------- Jarvis : volets et fenêtres ---------- */
+.cover-tile{min-height:214px;justify-content:flex-start}
+.cover-tile .card-body{justify-content:flex-start;gap:8px}
+.cover-art{position:absolute;right:12px;top:12px;width:92px;height:92px;color:var(--symbol);opacity:.55;z-index:-1;transition:color .3s,opacity .3s}
+.cover-tile.active .cover-art{color:var(--hot);opacity:.85}
+.cover-tile[data-warn=true]{background:linear-gradient(90deg,color-mix(in srgb,var(--bad) 16%,transparent),transparent 60%),var(--convex)}
+.cover-tile[data-warn=true] .cover-art,.cover-tile .warn{color:var(--bad)}
+.cover-state{font-size:clamp(22px,2.6vw,30px);margin-top:46px}
+.cover-led{fill:var(--accent);stroke:none;animation:coverBlink 1s ease-in-out infinite}
+@keyframes coverBlink{50%{opacity:.2}}
+.pos{width:100%;margin:2px 0 0;accent-color:var(--hot);height:22px}
+.cover-btns{gap:9px}
+.cover-group-btns{display:inline-flex;flex-wrap:wrap;gap:8px}
+.mini.arm{color:var(--accent);box-shadow:var(--sunken-sm)}
+@media (max-width:620px){.cover-art{width:70px;height:70px}.cover-state{margin-top:30px}.cover-tile{min-height:190px}}

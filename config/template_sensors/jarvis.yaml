@@ -1,0 +1,23 @@
+#####################################################################
+#          J A R V I S   —   capteurs pour le tableau de bord
+#####################################################################
+#
+# Production solaire du jour (kWh) = somme des « Daily Yield » des deux
+# onduleurs SMA (en Wh, remis à zéro chaque nuit par les onduleurs).
+# Utilisé par dashboards/jarvis.yaml (onglet Énergie).
+# Les compteurs du jour soutirage / injection sont des utility_meter
+# (configuration.yaml, bloc utility_meter).
+#####################################################################
+
+- sensor:
+  - name: "Jarvis Production solaire jour"
+    unique_id: sensor.jarvis_production_solaire_jour
+    default_entity_id: sensor.jarvis_production_solaire_jour
+    state: >-
+      {{ ((states('sensor.sb5_0_1av_41_208_daily_yield') | float(0)
+         + states('sensor.sb5_0_1av_41_345_daily_yield') | float(0)) / 1000) | round(2) }}
+    availability: >-
+      {{ has_value('sensor.sb5_0_1av_41_208_daily_yield') or has_value('sensor.sb5_0_1av_41_345_daily_yield') }}
+    unit_of_measurement: "kWh"
+    device_class: energy
+    icon: mdi:solar-power

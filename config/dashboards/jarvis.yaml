@@ -1,0 +1,462 @@
+######################################################################
+#        JARVIS — tableau de bord plein écran (carte custom:jarvis-dashboard)
+######################################################################
+#
+# Carte : config/www/jarvis/jarvis.js, adaptation française d'« Aura domu »
+# v0.12.1 (https://github.com/krystianokris/aura-domu, licence MIT),
+# chargée par frontend → extra_module_url dans configuration.yaml.
+# Sources et script de construction : jarvis_src/ (à la racine du dépôt).
+#
+# Onglets : Maison, Pièces, Climat, Chauffage, Météo, Énergie, Sécurité,
+# Réglages. Poubelles et F1 masqués (pas de calendrier de collecte ni
+# d'intégration F1 Sensor).
+#
+# Chauffage : modes Confort/Eco/Boost DÉSACTIVÉS (modes: false) — ils
+# fixeraient une consigne sur toutes les zones et écraseraient les
+# plannings Evohome. Les consignes restent modifiables pièce par pièce.
+######################################################################
+
+title: Jarvis
+views:
+  - title: Jarvis
+    path: maison
+    type: panel
+    cards:
+      - type: custom:jarvis-dashboard
+        title: Jarvis
+        language: fr
+        load_font: false                      # pas d'appel à Google Fonts
+        weather_entity: weather.forecast_home
+        climate_entity: climate.salon
+        power_entity: sensor.power_home
+        hidden_tabs: [bins, f1]
+        scenes:
+          - {entity: scene.ouverture_volets, name: Ouvrir les volets, icon: sunrise}
+          - {entity: scene.fermeture_volets, name: Fermer les volets, icon: moon}
+          - {entity: scene.sieste, name: Sieste, icon: sofa}
+
+        rooms:
+          # ---------------- Rez-de-chaussée ----------------
+          - id: salon
+            name: Salon
+            covers:
+              - {entity: cover.volet_canape, name: Volet canapé}
+              - {entity: cover.volet_tv, name: Volet TV}
+            temperature: sensor.temp_salon
+            lights:
+              - {entity: light.salon_table, name: Table}
+              - {entity: light.salon_prises, name: Prises}
+              - {entity: light.salon_exterieur, name: Extérieur}
+            climate:
+              - {entity: climate.salon, name: Radiateurs (Evohome)}
+            media:
+              - {entity: media_player.bravia_8, name: Téléviseur}
+              - {entity: media_player.ampli_salon, name: Ampli Onkyo}
+              - {entity: media_player.enceintes_bas, name: Enceintes du bas, speaker: true}
+
+          - id: cuisine
+            name: Cuisine
+            covers:
+              - {entity: cover.volet_cuisine, name: Volet}
+            temperature: sensor.temp_cuisine
+            lights:
+              - {entity: light.cuisine_passage, name: Passage}
+              - {entity: light.cuisine_evier, name: Évier}
+              - {entity: light.cuisine_ilot, name: Îlot}
+            climate:
+              - {entity: climate.cuisine, name: Radiateurs (Evohome)}
+            media:
+              - {entity: media_player.cuisine, name: Enceinte, speaker: true}
+            devices:
+              - type: washer
+                name: Lave-vaisselle
+                status: sensor.dishwasher_status
+                Programme: sensor.dishwasher_program
+                remaining: sensor.dishwasher_remaining_time
+                end_time: sensor.dishwasher_finish_at
+
+          - id: salle-a-manger
+            name: Salle à manger
+            covers:
+              - {entity: cover.volet_salle_a_manger, name: Volet}
+            temperature: sensor.temp_salle_a_manger
+            lights:
+              - {entity: light.salle_a_manger_table, name: Table}
+              - {entity: light.salle_a_manger_exterieur, name: Extérieur}
+            climate:
+              - {entity: climate.salle_a_manger, name: Radiateur (Evohome)}
+
+          - id: hall-entree
+            name: Hall d'entrée
+            temperature: sensor.temp_hall_entree
+            lights:
+              - {entity: light.hall_d_entree, name: Hall}
+              - {entity: light.escalier_principal, name: Escalier}
+              - {entity: light.jardin_exterieur_porte, name: Porte extérieure}
+            climate:
+              - {entity: climate.hall_entree, name: Radiateur (Evohome)}
+            cameras:
+              - {entity: camera.sonnette, name: Sonnette}
+            sensors:
+              - {entity: binary_sensor.hall_entree_detecteur_de_mouvements, name: Mouvement, type: motion}
+
+          - id: wc
+            name: WC
+            temperature: sensor.temp_wc_bas
+            climate:
+              - {entity: climate.wc_bas, name: Radiateur (Evohome)}
+
+          - id: buanderie
+            name: Buanderie
+            temperature: sensor.temp_chauffe_eau
+            subtitle: Chaudière, ballon d'eau chaude, lessive
+            devices:
+              - type: washer
+                name: Lave-linge
+                status: sensor.bosch_wav28gh0fg_68a40e728c79_bsh_common_status_operationstate
+                Programme: sensor.bosch_wav28gh0fg_68a40e728c79_selected_program
+                remaining: sensor.temps_restant_machine_a_laver
+                Puissance: sensor.buanderie_machine_a_laver_power
+              - type: dryer
+                name: Sèche-linge
+                status: sensor.buanderie_seche_linge_power
+              - type: boiler
+                name: Chaudière
+                status: binary_sensor.vicare_burner_active
+                Modulation: sensor.vicare_burner_modulation
+                Départ: sensor.vicare_supply_temperature
+                Circulateur: binary_sensor.vicare_circulation_pump_active
+                Ballon ECS: sensor.temp_chauffe_eau
+
+          - id: garage
+            name: Garage
+            covers:
+              - {entity: cover.d8803982ffde0_d8803982ffde0, name: Porte de garage Gillian}
+            lights:
+              - {entity: light.garage, name: Garage}
+              - {entity: light.garage_gauche, name: Gauche}
+              - {entity: light.garage_droite, name: Droite}
+              - {entity: light.spot_garage, name: Spot}
+              - {entity: light.petite_porte, name: Petite porte}
+            devices:
+              # Tuile voiture Jarvis (profil Model Y dessiné, câble et éclair quand elle charge)
+              - &tesla
+                type: car
+                color: "#868d97"   # Quicksilver
+                name: Tesla Model Y · F.R.I.D.A.Y.
+                battery: sensor.f_r_i_d_a_y_niveau_de_la_batterie
+                range: sensor.f_r_i_d_a_y_autonomie
+                charge_state: sensor.f_r_i_d_a_y_charge
+                plugged: binary_sensor.f_r_i_d_a_y_cable_de_charge
+                charge_power: sensor.f_r_i_d_a_y_puissance_du_chargeur
+                charge_current: sensor.f_r_i_d_a_y_courant_du_chargeur
+                time_to_full: sensor.f_r_i_d_a_y_temps_avant_la_charge_complete
+                energy_added: sensor.f_r_i_d_a_y_energie_ajoutee_derniere_recharge
+                charge_limit: number.f_r_i_d_a_y_limite_de_recharge
+                inside_temp: sensor.f_r_i_d_a_y_temperature_interieure
+                lock: lock.f_r_i_d_a_y_verrouillage
+                odometer: sensor.f_r_i_d_a_y_odometre
+                rows:
+                  - {entity: device_tracker.f_r_i_d_a_y_emplacement, name: Emplacement}
+                  - {entity: number.f_r_i_d_a_y_courant_de_recharge, name: Courant réglé}
+                  - {entity: input_boolean.tesla_smart_charge, name: Smart Charge}
+                  - {entity: input_boolean.tesla_solar_charging, name: Charge solaire}
+                  - {entity: sensor.tesla_charge_nocturne_necessaire, name: Charge de nuit}
+                  - {entity: switch.f_r_i_d_a_y_mode_sentinelle, name: Mode sentinelle}
+
+          - id: jardin
+            name: Jardin
+            lights:
+              - {entity: light.jardin_passage, name: Passage}
+              - {entity: light.terasse, name: Terrasse}
+              - {entity: light.terasse_bois, name: Terrasse bois}
+              - {entity: light.buis_exterieur, name: Buis}
+              - {entity: light.cour_entree, name: Cour d'entrée}
+            devices:
+              - type: mower
+                name: Tondeuse Tony
+                status: sensor.tony_status
+                battery: sensor.tony_batterie
+                Mode: sensor.tony_mode
+
+          # ---------------- 1er étage ----------------
+          - id: escalier
+            name: Escalier
+            covers:
+              - {entity: cover.velux_escalier, name: Velux}
+            lights:
+              - {entity: light.escalier_veilleuses, name: Veilleuses}
+              - {entity: light.escalier_pallier_2eme, name: Palier du 2e}
+
+          - id: hall-nuit
+            name: Hall de nuit
+            temperature: sensor.temp_hall_nuit
+            lights:
+              - {entity: light.hall_de_nuit, name: Plafond}
+            climate:
+              - {entity: climate.hall_nuit, name: Radiateur (Evohome)}
+
+          - id: polyvalent
+            name: Espace polyvalent
+            covers:
+              - {entity: cover.volet_poly_route, name: Volet route}
+              - {entity: cover.volet_poly_pelouse, name: Volet pelouse}
+            temperature: sensor.temp_polyvalent
+            climate:
+              - {entity: climate.polyvalent, name: Radiateur (Evohome)}
+            media:
+              - {entity: media_player.bravia_3, name: Téléviseur}
+
+          - id: emma
+            name: Chambre d'Emma
+            covers:
+              - {entity: cover.volet_emma_gauche, name: Volet gauche}
+              - {entity: cover.volet_emma_route, name: Volet route}
+            temperature: sensor.temp_chambre_emma
+            lights:
+              - {entity: light.chambre_emma, name: Plafond}
+              - {entity: light.chambre_emma_chevet, name: Chevet}
+              - {entity: light.chambre_emma_lampe_bureau, name: Lampe de bureau}
+            climate:
+              - {entity: climate.ch_emma, name: Radiateur (Evohome)}
+            media:
+              - {entity: media_player.chambre_emma, name: Enceinte, speaker: true}
+
+          - id: louis
+            name: Chambre de Louis
+            covers:
+              - {entity: cover.volet_louis, name: Volet}
+            temperature: sensor.temp_chambre_louis
+            lights:
+              - {entity: light.chambre_louis, name: Plafond}
+            climate:
+              - {entity: climate.ch_louis, name: Radiateur (Evohome)}
+            media:
+              - {entity: media_player.chambre_louis, name: Enceinte, speaker: true}
+
+          - id: bureau-fabien
+            name: Bureau de Fabien
+            covers:
+              - {entity: cover.volet_bureau_fabien, name: Volet}
+            temperature: sensor.temp_bureau_fabien
+            climate:
+              - {entity: climate.bureau_fabien, name: Radiateur (Evohome)}
+            media:
+              - {entity: media_player.bureau_fabien, name: Enceinte, speaker: true}
+
+          - id: chambre-amis
+            name: Chambre d'amis
+            temperature: climate.chambre_amis
+            climate:
+              - {entity: climate.chambre_amis, name: Radiateur (Evohome)}
+            media:
+              - {entity: media_player.chambre_amis, name: Enceinte, speaker: true}
+
+          - id: salle-de-bain
+            name: Salle de bain
+            covers:
+              - {entity: cover.volet_salle_de_bain, name: Volet}
+            temperature: sensor.temp_salle_de_bain
+            climate:
+              - {entity: climate.salle_de_bain, name: Radiateur (Evohome)}
+            media:
+              - {entity: media_player.salle_de_bain, name: Enceinte, speaker: true}
+
+          - id: salle-de-douche
+            name: Salle de douche
+            covers:
+              - {entity: cover.velux_sdd_gauche, name: Velux gauche}
+              - {entity: cover.velux_sdd_droite, name: Velux droite}
+            lights:
+              - {entity: light.salle_de_douche, name: Plafond}
+            media:
+              - {entity: media_player.sdd, name: Enceinte, speaker: true}
+
+          # ---------------- 2e étage ----------------
+          - id: chambre-parentale
+            name: Chambre parentale
+            covers:
+              - {entity: cover.volet_chambre, name: Volet}
+              - {entity: cover.volet_velux_chambre, name: Volet du Velux}
+              - {entity: cover.velux_chambre, name: Velux}
+            temperature: sensor.chambre_inside_temperature
+            lights:
+              - {entity: light.chambre_grenier_principal, name: Plafond}
+              - {entity: light.chambre_grenier_entree, name: Entrée}
+            climate:
+              - {entity: climate.chambre, name: Climatisation, note: "Les changements faits à la télécommande ne remontent pas toujours dans HA."}
+            media:
+              - {entity: media_player.reveil_chambre_grenier, name: Réveil, speaker: true}
+
+          - id: bureau-gillian
+            name: Bureau de Gillian
+            covers:
+              - {entity: cover.volet_bureau_gillian, name: Volet}
+            temperature: sensor.temp_bureau_gillian
+            lights:
+              - {entity: light.grenier, name: Grenier}
+            climate:
+              - {entity: climate.bureau_gillian, name: Climatisation}
+            media:
+              - {entity: media_player.bureau_gillian, name: Enceinte, speaker: true}
+
+        heating_page:
+          source: climate.home                 # système Evohome : aucune pièce « principale », mode du système avec la chaudière
+          source_name: Système Evohome
+          boiler_name: Chaudière Viessmann
+          boiler: binary_sensor.vicare_burner_active
+          pump: binary_sensor.vicare_circulation_pump_active
+          outdoor: sensor.vicare_outside_temperature
+          gas_kwh: sensor.vicare_heating_gas_consumption_current_day   # en m³ (équivalent gaz naturel)
+          # Ballon d'eau chaude (tuile sous la chaudière) : « en charge » = brûleur + départ ≥ 60 °C
+          dhw:
+            name: Ballon d'eau chaude
+            temperature: sensor.e3_vitodens_200_0419_dhw_storage_temperature
+            target: number.e3_vitodens_200_0419_dhw_temperature
+            mode: select.e3_vitodens_200_0419_dhw_operating_mode
+            gas_today: sensor.vicare_hot_water_gas_consumption_current_day
+            supply: sensor.vicare_supply_temperature
+            charge_threshold: 60
+            volume: 200 L
+          modes: false
+          modes_text: Plannings Evohome
+          modes_note: "Les consignes suivent les plannings Evohome. Les modes Confort/Eco/Boost sont désactivés dans Jarvis pour ne pas les écraser."
+          rooms:
+            - {name: Salon, climate: climate.salon}
+            - {name: Cuisine, climate: climate.cuisine}
+            - {name: Salle à manger, climate: climate.salle_a_manger}
+            - {name: Hall d'entrée, climate: climate.hall_entree}
+            - {name: WC, climate: climate.wc_bas}
+            - {name: Salle de bain, climate: climate.salle_de_bain, sub: directe sur la chaudière}
+            - {name: Hall de nuit, climate: climate.hall_nuit}
+            - {name: Espace polyvalent, climate: climate.polyvalent}
+            - {name: Chambre d'Emma, climate: climate.ch_emma}
+            - {name: Chambre de Louis, climate: climate.ch_louis}
+            - {name: Bureau de Fabien, climate: climate.bureau_fabien}
+            - {name: Chambre d'amis, climate: climate.chambre_amis}
+
+        # Onglet « Ouvertures » (ajout Jarvis) : volets, fenêtres de toit Velux, garage.
+        # Ordres groupés au second appui ; « tous les volets » ignore les groupes in_all: false.
+        # rain : alerte rouge si une fenêtre de toit est ouverte et que la pluie est annoncée.
+        car_page:
+          stats: sensor.tesla_statistiques
+          car: *tesla
+          gla:
+            tab: Mercedes GLA
+            name: Mercedes GLA 200 d
+            color: "#f1f1ee"
+            tank_l: 50
+            stats: sensor.gla_statistiques
+            fuel: sensor.wdc1569081j634452_fuel_level
+            odometer: sensor.wdc1569081j634452_odometer
+            conso_reset: sensor.wdc1569081j634452_liquid_consumption_reset
+            conso_start: sensor.wdc1569081j634452_liquid_consumption_start
+            distance_start: sensor.wdc1569081j634452_distance_start
+            tyres:
+              - sensor.wdc1569081j634452_tire_pressure_front_left
+              - sensor.wdc1569081j634452_tire_pressure_front_right
+              - sensor.wdc1569081j634452_tire_pressure_rear_left
+              - sensor.wdc1569081j634452_tire_pressure_rear_right
+            eco_acceleration: sensor.wdc1569081j634452_eco_score_acceleration
+            eco_constant: sensor.wdc1569081j634452_eco_score_constant
+            eco_free_wheel: sensor.wdc1569081j634452_eco_score_free_wheel
+            windows: binary_sensor.wdc1569081j634452_windows_closed
+            park_brake: binary_sensor.wdc1569081j634452_park_brake_status
+          # Années sans mesures dans HA : relevés à recopier (Car-Pass, factures d'entretien, app Tesla)
+          # history:
+          #   - {year: 2024, km: 0, kwh: 0, note: Car-Pass}
+          actions:
+            - {name: Préchauffer, stop_name: Arrêter le chauffage, icon: thermo, entity: climate.f_r_i_d_a_y_climatisation, start: climate.turn_on, stop: climate.turn_off}
+            - {name: Dégivrer, stop_name: Arrêter le dégivrage, icon: fire, entity: switch.f_r_i_d_a_y_degivrage, start: switch.turn_on, stop: switch.turn_off}
+            - {name: Déverrouiller, stop_name: Verrouiller, icon: door, entity: lock.f_r_i_d_a_y_verrouillage, start: lock.unlock, stop: lock.lock, confirm: true}
+            - {name: Démarrer la charge, stop_name: Arrêter la charge, icon: bolt, entity: switch.f_r_i_d_a_y_recharge, start: switch.turn_on, stop: switch.turn_off}
+            - {name: Sentinelle, stop_name: Couper la sentinelle, icon: home, entity: switch.f_r_i_d_a_y_mode_sentinelle, start: switch.turn_on, stop: switch.turn_off}
+            - {name: Ouvrir le coffre, stop_name: Fermer le coffre, icon: door, entity: cover.f_r_i_d_a_y_coffre_arriere, start: cover.open_cover, stop: cover.close_cover, confirm: true, confirm_stop: true}
+            - {name: Coffre avant, icon: door, entity: cover.f_r_i_d_a_y_coffre_avant, start: cover.open_cover, confirm: true}
+            - {name: Appel de phares, icon: sunrise, entity: button.f_r_i_d_a_y_appel_de_phares, start: button.press}
+            - {name: Réveiller, icon: sunrise, entity: button.f_r_i_d_a_y_reveiller, start: button.press}
+            - {name: Actualiser les stats, icon: bolt, start: pyscript.tesla_stats_update}
+        openings_page:
+          rain: binary_sensor.pluie_imminente_2h
+          groups:
+            - name: Rez-de-chaussée
+              glyph: sofa
+              covers:
+                - {entity: cover.volet_canape, name: Salon · canapé}
+                - {entity: cover.volet_tv, name: Salon · TV}
+                - {entity: cover.volet_salle_a_manger, name: Salle à manger}
+                - {entity: cover.volet_cuisine, name: Cuisine}
+            - name: 1er étage
+              glyph: bed
+              covers:
+                - {entity: cover.volet_emma_gauche, name: Emma · gauche}
+                - {entity: cover.volet_emma_route, name: Emma · route}
+                - {entity: cover.volet_louis, name: Louis}
+                - {entity: cover.volet_bureau_fabien, name: Bureau de Fabien}
+                - {entity: cover.volet_salle_de_bain, name: Salle de bain}
+                - {entity: cover.volet_poly_route, name: Polyvalent · route}
+                - {entity: cover.volet_poly_pelouse, name: Polyvalent · pelouse}
+            - name: 2e étage
+              glyph: bed
+              covers:
+                - {entity: cover.volet_chambre, name: Chambre parentale}
+                - {entity: cover.volet_velux_chambre, name: Chambre · volet du Velux}
+                - {entity: cover.volet_bureau_gillian, name: Bureau de Gillian}
+            - name: Fenêtres de toit
+              glyph: weather
+              in_all: false
+              covers:
+                - {entity: cover.velux_chambre, name: Velux chambre parentale}
+                - {entity: cover.velux_escalier, name: Velux escalier}
+                - {entity: cover.velux_sdd_gauche, name: Velux douche · gauche}
+                - {entity: cover.velux_sdd_droite, name: Velux douche · droite}
+            - name: Garage
+              glyph: home
+              in_all: false
+              commands: false
+              covers:
+                - {entity: cover.d8803982ffde0_d8803982ffde0, name: Porte de garage Gillian}
+
+        energy_page:
+          power: sensor.power_home
+          # Tuiles dessinées Jarvis : Production aujourd'hui / Consommation réseau / Bilan net du jour
+          solar_today: sensor.jarvis_production_solaire_jour        # kWh produits depuis minuit (2 onduleurs SMA)
+          solar_power: sensor.solar_total                           # W produits maintenant
+          el_today: sensor.jarvis_soutirage_jour                    # kWh soutirés au réseau depuis minuit
+          export_today: sensor.jarvis_injection_jour                # kWh injectés depuis minuit
+          grid_power: sensor.p1_meter_3c39e7284d28_active_power     # W nets au P1 (négatif = injection)
+          net_period: sensor.net_energy                             # import − export depuis le relevé officiel
+          net_period_date: sensor.date_dernier_releve_officiel
+          gas_today_kwh: sensor.vicare_heating_gas_consumption_current_day   # m³ (le nom de clé est celui de la carte)
+          gas_tank: sensor.gaz_tank_level                           # % de la citerne (remplissage du dessin)
+          gas_active: binary_sensor.vicare_burner_active            # flamme quand le brûleur tourne
+          gas:                                                      # détails de la tuile Gaz (propane en citerne)
+            dhw_today: sensor.vicare_hot_water_gas_consumption_current_day
+            heating_7d: sensor.vicare_heating_gas_consumption_last_seven_days
+            dhw_7d: sensor.vicare_hot_water_gas_consumption_last_seven_days
+            tank_info: sensor.antargaz        # attributs utilisés : volume_citerne, date_lecture, date_derniere_livraison
+            capacity_l: 2950                  # si volume_citerne absent
+            l_per_m3: 1.6                     # 1 m³ ViCare ≈ 1,6 L de propane (calibré 2026-11-21)
+            eur_per_l: 0.72                   # livraison du 2026-02-06, remise déduite, TVAC
+            reorder_pct: 12                   # niveau max pour une livraison > 2 000 L (remise)
+            auto_delivery_pct: 20             # Antargaz livre automatiquement vers 20 %
+          devices:
+            - {name: Tesla, power: sensor.power_tesla}
+            - {name: Électroménager, power: sensor.power_electro}
+            - {name: Prises, power: sensor.power_plugs}
+            - {name: Éclairage, power: sensor.power_lights}
+            - {name: Radiateurs électriques, power: sensor.power_heating}
+            - {name: Clim chambre parentale, today: sensor.chambre_grenier_climatisation_daily_energy, power: sensor.chambre_grenier_climatisation_power}
+
+        security_page:
+          motion:
+            - {entity: binary_sensor.hall_entree_detecteur_de_mouvements, name: Hall d'entrée}
+            - {entity: binary_sensor.sonnette_motion, name: Sonnette}
+          cameras:
+            - {entity: camera.sonnette, name: Sonnette, motion: binary_sensor.sonnette_motion, person: binary_sensor.sonnette_person}
+          batteries:
+            - {entity: sensor.tony_batterie, name: Tondeuse Tony}
+            - {entity: sensor.ups_charge_de_la_batterie, name: Onduleur (UPS)}
+            - {entity: sensor.battery, name: Awtrix}
+            - {entity: sensor.remote_3_battery, name: Télécommande Remote 3}
+          battery_low: 20

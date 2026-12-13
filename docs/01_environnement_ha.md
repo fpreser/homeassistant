@@ -16,7 +16,7 @@
 | Integration | Usage | Entites cles |
 |---|---|---|
 | **Evohome** (Honeywell) | Chauffage central, 12 zones | `climate.hall_entree`, `climate.salon`, `climate.cuisine`, `climate.salle_a_manger`, `climate.hall_nuit`, `climate.polyvalent`, `climate.ch_emma`, `climate.ch_louis`, `climate.bureau_fabien`, `climate.chambre_amis`, `climate.salle_de_bain`, `climate.wc_bas` |
-| **HomeKit** | Pont vers Apple Home (lights, switches, climate, covers) — exclude sensors/binary_sensors | -- |
+| **HomeKit** | Pont vers Apple Home : liste explicite de 49 entités (lumières, volets, Velux des dashboards) dans `configuration.yaml` depuis le 06/12/2026 ; 2 ponts caméra (sonnette) créés depuis l'UI | -- |
 | **Prometheus** | Export metriques (lights, sensors, binary_sensors) — namespace `hass` | -- |
 | **Tesla Fleet API** | Voiture Tesla Model Y "F.R.I.D.A.Y" | `switch.f_r_i_d_a_y_charge`, `number.f_r_i_d_a_y_charge_current`, `sensor.f_r_i_d_a_y_charger_current`, `sensor.f_r_i_d_a_y_niveau_de_batterie`, `number.f_r_i_d_a_y_charge_limit`, `device_tracker.f_r_i_d_a_y_location` |
 | **SMA (Solar)** | 2 onduleurs photovoltaiques SB 5.0 | `sensor.sb5_0_1av_41_208_grid_power`, `sensor.sb5_0_1av_41_345_grid_power`, `sensor.sb5_0_1av_41_208_voltage_l1`, `sensor.sb5_0_1av_41_345_voltage_l1` |

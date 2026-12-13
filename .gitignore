@@ -8,6 +8,9 @@ docker-compose.yaml
 # Local data files
 config/poubelles_data.json
 config/gas_tank_data.json
+# Journal des dérogations Evohome (heures et présences du foyer) : ne jamais publier
+config/evohome_derogations.jsonl
+config/tesla_stats.json
 
 # Home Assistant internal storage (tokens, keys, UUIDs)
 # Tout ignorer SAUF les dashboards Lovelace (config UI sans secrets)
@@ -66,3 +69,10 @@ config/tmp_backups/
 config/HV6Q1Y~Q
 *.corrupt
 *.tar
+config/gla_stats.json
+config/base_reparee.sqlite
+config/neuve-13-12.db*
+config/HKRQZ4~T
+# Plannings Evohome releves/sauvegardes : horaires du foyer
+config/evohome_schedules.json
+config/evohome_backups/*.json

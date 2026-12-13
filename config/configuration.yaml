@@ -168,22 +168,66 @@ logbook:
       - automation.awtrix_consommation_nette
       - sensor.current_app
 
-# HomeKit filter
+# HomeKit (pont « Home Assistant Bridge ») : uniquement les lumières, volets et
+# Velux des dashboards Habergy/Jarvis (liste explicite, 2026-12-06 ; avant :
+# domaines light/switch/climate/cover entiers, > 150 accessoires).
+# Les caméras de la sonnette ont leurs propres ponts (créés depuis l'UI).
 homekit:
   filter:
-    include_domains:
-      - light
-      - switch      
-      - climate
-      - cover      
-    exclude_domains:
-      - sensor
-      - binary_sensor
-      - button
-      - device_tracker
-      - media_player.*
-    exclude_entities:
-      - camera.tony_map
+    include_entities:
+      # Velux
+      - cover.velux_chambre
+      - cover.velux_escalier
+      - cover.velux_sdd_droite
+      - cover.velux_sdd_gauche
+      # Volets
+      - cover.volet_bureau_fabien
+      - cover.volet_bureau_gillian
+      - cover.volet_canape
+      - cover.volet_chambre
+      - cover.volet_cuisine
+      - cover.volet_emma_gauche
+      - cover.volet_emma_route
+      - cover.volet_louis
+      - cover.volet_poly_pelouse
+      - cover.volet_poly_route
+      - cover.volet_salle_a_manger
+      - cover.volet_salle_de_bain
+      - cover.volet_tv
+      - cover.volet_velux_chambre
+      # Lumières intérieures
+      - light.chambre_emma
+      - light.chambre_emma_chevet
+      - light.chambre_emma_lampe_bureau
+      - light.chambre_grenier_entree
+      - light.chambre_grenier_principal
+      - light.chambre_louis
+      - light.cuisine_evier
+      - light.cuisine_ilot
+      - light.cuisine_passage
+      - light.escalier_pallier_2eme
+      - light.escalier_principal
+      - light.escalier_veilleuses
+      - light.garage
+      - light.garage_droite
+      - light.garage_gauche
+      - light.grenier
+      - light.hall_d_entree
+      - light.hall_de_nuit
+      - light.salle_a_manger_table
+      - light.salle_de_douche
+      - light.salon_prises
+      - light.salon_table
+      # Lumières extérieures
+      - light.buis_exterieur
+      - light.cour_entree
+      - light.jardin_exterieur_porte
+      - light.jardin_passage
+      - light.petite_porte
+      - light.salle_a_manger_exterieur
+      - light.salon_exterieur
+      - light.terasse
+      - light.terasse_bois
 
 # Integrations
 evohome:
@@ -302,9 +346,28 @@ template: !include_dir_merge_list template_sensors
 # === DASHBOARDS YAML ===
 lovelace:
   dashboards:
-    lovelace-orbit:
+    lovelace-jarvis:
       mode: yaml
-      title: Orbit
-      icon: mdi:orbit
+      title: Jarvis
+      icon: mdi:robot-happy-outline
       show_in_sidebar: true
-      filename: dashboards/orbit.yaml
+      filename: dashboards/jarvis.yaml
+
+# === CARTES CHARGÉES SUR TOUTES LES PAGES ===
+# Jarvis : adaptation française d'Aura domu (MIT), voir dashboards/jarvis.yaml.
+# Changer ?v= après chaque mise à jour du fichier (cache navigateur).
+frontend:
+  extra_module_url:
+    - /local/jarvis/jarvis.js?v=0.12.1-fr.18
+
+# === COMPTEURS DU JOUR (onglet Énergie de Jarvis) ===
+# Remis à zéro à minuit ; partent de 0 à leur création.
+utility_meter:
+  jarvis_soutirage_jour:
+    name: Jarvis Soutirage jour
+    source: sensor.p1_meter_3c39e7284d28_total_power_import
+    cycle: daily
+  jarvis_injection_jour:
+    name: Jarvis Injection jour
+    source: sensor.p1_meter_3c39e7284d28_total_power_export
+    cycle: daily

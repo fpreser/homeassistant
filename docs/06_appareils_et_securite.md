@@ -40,7 +40,7 @@
 
 - Integration **Husqvarna Automower**
 - **`lawn_mower.tony`** : entite principale (demarrer, arreter, mettre en dock)
-- **`camera.tony_map`** : carte de tonte (exclu de HomeKit)
+- **`camera.tony_map`** : carte de tonte (pas dans HomeKit)
 - **`sensor.tony_status`** (`template_sensors/household_applicances.yaml`) : traduction des etats en francais
 
 | Etat HA | Affichage |

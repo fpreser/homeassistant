@@ -1,0 +1,21 @@
+/* ---------- Jarvis : circulateur découplé du brûleur, ballon d'eau chaude ---------- */
+.boiler.pumping .boiler-art .flow{stroke:var(--aqua);opacity:1;animation:current 1.4s linear infinite}
+.boiler.pumping.heating .boiler-art .flow{stroke:var(--hot);animation-duration:1s}
+.boiler.pumping .boiler-art .pump{animation:orbit 1.4s linear infinite;transform-box:fill-box;transform-origin:center;stroke:var(--aqua)}
+.boiler.pumping.heating .boiler-art .pump{stroke:var(--hot)}
+.heat-room.flow.cool::before{background:linear-gradient(var(--aqua),transparent 45%,var(--aqua));background-size:100% 200%;box-shadow:0 0 8px color-mix(in srgb,var(--aqua) 55%,transparent)}
+.heat-room.flow.cool .heat-note{color:var(--aqua)}
+.heat-left{display:grid;gap:17px;align-content:start}
+.dhw{justify-content:flex-start}
+.dhw .card-body{justify-content:flex-start}
+.dhw-art{width:100%;max-width:190px;height:auto;color:var(--symbol);margin:2px auto 0;overflow:visible}
+.dhw-hot{stop-color:var(--hot);stop-opacity:.55}
+.dhw-cold{stop-color:var(--aqua);stop-opacity:.35}
+.dhw-in{stroke:var(--aqua);opacity:.75}
+.dhw-out{stroke:var(--hot);opacity:.75}
+.dhw-loop{stroke-dasharray:4 7;opacity:.45}
+.dhw-mercury{stroke:var(--hot)}
+.dhw.charging .dhw-loop{stroke:var(--hot);opacity:1;animation:current 1s linear infinite}
+.dhw.charging .dhw-coil{stroke:var(--hot);filter:drop-shadow(0 0 4px var(--hot))}
+.dhw-status{font-size:12px;font-weight:550;letter-spacing:.02em;color:var(--muted);margin-top:-4px}
+.dhw.charging .dhw-status{color:var(--hot)}
