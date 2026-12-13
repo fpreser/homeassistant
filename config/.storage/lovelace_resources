@@ -5,7 +5,7 @@
   "data": {
     "items": [
       {
-        "url": "/local/community/lovelace-mushroom/mushroom.js?v=444350375530",
+        "url": "/local/community/lovelace-mushroom/mushroom.js?v=444350375-v5.4.0",
         "type": "module",
         "id": "5c470ce805e94866b47a15fe029d60a6"
       },
@@ -51,12 +51,12 @@
       },
       {
         "id": "8427eff81eb84183879b64e4d92eadc4",
-        "url": "/local/community/mini-media-player/mini-media-player-bundle.js?v=14852083811612",
+        "url": "/local/community/mini-media-player/mini-media-player-bundle.js?v=148520838-v1.17.0",
         "type": "module"
       },
       {
         "id": "6024695f6dbd4f34908814d09d0683aa",
-        "url": "/local/community/button-card/button-card.js?v=146194325701",
+        "url": "/local/community/button-card/button-card.js?v=146194325-v7.1.1",
         "type": "module"
       },
       {
