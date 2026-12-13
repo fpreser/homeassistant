@@ -1,0 +1,26 @@
+######################################################################
+#        EVOHOME — REMISE AU PLANNING DE LA CHAMBRE D'EMMA A MINUIT
+######################################################################
+#
+# Emma touche parfois a la tete/vanne de son radiateur
+# (~21-22 h). Une derogation locale tient jusqu'au point de planning
+# suivant (06:00) : la chambre peut monter a 21-22 °C pour 18 °C.
+# A minuit on annule toute derogation et on revient au planning
+# (script.evohome_reset_zone = climate.set_preset_mode « none »).
+# Sans effet (idempotent) si la zone suit deja son planning.
+#
+# Limite : ne corrige pas une vanne physiquement bloquee ouverte ;
+# voir sensor.evohome_vanne_suspecte pour ce cas.
+# Ajoute le 2026-12-06 (demande de Fabien).
+######################################################################
+
+- id: 'evohome_emma_reset_minuit'
+  alias: Evohome — Ch Emma retour au planning à minuit
+  mode: single
+  trigger:
+    - platform: time
+      at: "00:00:00"
+  action:
+    - action: script.evohome_reset_zone
+      data:
+        entity_id: climate.ch_emma

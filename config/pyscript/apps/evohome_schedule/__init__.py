@@ -176,11 +176,20 @@ async def _do_fetch() -> int:
         "zones_count": len(zones_data),
         "zones": zones_data,
     }
-    with open(SCHEDULE_FILE, "w", encoding="utf-8") as f:
-        json.dump(payload, f, indent=2, ensure_ascii=False)
+    # pyscript ≥ 3.0 n'expose plus open() : l'écriture se fait en Python natif
+    # dans le pool d'exécution (fonction @pyscript_executor).
+    _write_json(SCHEDULE_FILE, payload)
 
     _create_schedule_sensors(zones_data)
     return len(zones_data)
+
+
+@pyscript_executor
+def _write_json(path, payload):
+    """Écrit payload en JSON (UTF-8) — exécuté hors boucle d'événements."""
+    import json as _json
+    with open(path, "w", encoding="utf-8") as f:
+        _json.dump(payload, f, indent=2, ensure_ascii=False)
 
 
 def _zone_slug(name: str) -> str:
