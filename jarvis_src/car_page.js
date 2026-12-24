@@ -101,7 +101,7 @@
     this.carArm = null;
     clearTimeout(this.carArmTimer);
     const [domain, service] = String(active ? a.stop : a.start).split('.');
-    const ok = await this.call(`car:${i}`, domain, service, a.entity ? {entity_id: a.entity} : {}, 'Home Assistant nie przyjął polecenia.');
+    const ok = await this.call(`car:${i}`, domain, service, a.entity ? {entity_id: a.entity} : {}, 'Home Assistant a refusé la commande.');
     if (ok) this.toast(`Commande envoyée : ${active ? a.stop_name || a.name : a.name}`);
   }
   // sélecteur Tesla / Mercedes (car_page.gla)
@@ -119,8 +119,9 @@
       ['Pleins', `${this.cvSum(rows, 'fills')} · ${this.cvNum(this.cvSum(rows, 'fill'))} L`],
     ])}</div></article>`;
   }
-  renderGla(cfg, body, intro) {
-    const g = cfg.gla, stats = this.row(g.stats)?.attrs || {}, days = stats.days || [], months = stats.months || [];
+  // grande tuile Mercedes GLA (onglet Voitures et pièce Garage : rooms[].devices type: gla)
+  glaHero(g) {
+    const stats = this.row(g.stats)?.attrs || {};
     const val = (id, digits = 0, unit = '') => { const x = this.row(id); return x && available(x) && Number.isFinite(Number(x.state)) ? `${this.cvNum(x.state, digits)}${unit ? ` ${unit}` : ''}` : null; };
     const fuel = this.row(g.fuel), pct = fuel && available(fuel) ? Number(fuel.state) : null, tank = Number(g.tank_l) || 50;
     const bar = v => val(v) == null ? null : `${this.cvNum(Number(this.row(v).state) / 100, 2)} bar`;
@@ -144,8 +145,12 @@
       ['Frein de parking', brake && available(brake) ? (brake.state === 'on' ? 'Serré' : 'Desserré') : null],
     ];
     const gauge = pct == null ? '' : `<div class="tank-bar car-bar" role="img" aria-label="Réservoir ${pct} %"><span class="tank-fill${pct <= 15 ? ' low' : ''}" style="width:${pct}%"></span></div><div class="net-legend"><span>réservoir</span><span>${pct} %</span></div>`;
-    const hero = `<div class="cards cv-hero"><article class="tile car-tile car-split"><span class="label">${icon('fire')}${escapeHTML(g.name || 'Mercedes GLA')}</span>
-      <div class="car-cols"><div><span class="big-value">${pct == null ? '—' : `${pct} %`}</span>${gauge}${this.cvRows(left)}</div><div>${glaArt(g.color)}${this.cvRows(right)}</div></div></article></div>`;
+    return `<article class="tile car-tile car-split"><span class="label">${icon('fire')}${escapeHTML(g.name || 'Mercedes GLA')}</span>
+      <div class="car-cols"><div><span class="big-value">${pct == null ? '—' : `${pct} %`}</span>${gauge}${this.cvRows(left)}</div><div>${glaArt(g.color)}${this.cvRows(right)}</div></div></article>`;
+  }
+  renderGla(cfg, body, intro) {
+    const g = cfg.gla, stats = this.row(g.stats)?.attrs || {}, days = stats.days || [], months = stats.months || [];
+    const hero = `<div class="cards cv-hero">${this.glaHero(g)}</div>`;
     const actions = `<div class="cv-actions"><button class="mini cv-act" data-act="car-gla-refresh">${icon('bolt')}Actualiser les stats</button></div>`;
     if (!days.length) { intro.textContent = 'Statistiques pas encore calculées.'; body.innerHTML = this.cvTabs(cfg, 'gla') + hero + actions; return; }
     intro.textContent = `Diesel · mis à jour à ${String(stats.maj || '').slice(11, 16) || '—'}`;
@@ -168,7 +173,7 @@
     if (!body) return;
     if (cfg.gla && this.carTab === 'gla') return this.renderGla(cfg, body, intro);
     const stats = this.row(cfg.stats)?.attrs || {}, days = stats.days || [], months = stats.months || [];
-    const hero = this.cvTabs(cfg, 'tesla') + (cfg.car ? `<div class="cards cv-hero">${this.carTile({...cfg.car, split: true})}</div>` : '') + this.cvActions(cfg.actions);
+    const hero = this.cvTabs(cfg, 'tesla') + (cfg.car ? `<div class="cards cv-hero">${this.carTile({...cfg.car, split: true})}</div>` : '') + this.cvActions(cfg.actions) + (cfg.more_view && this.moreCfg() ? `<div class="cv-actions"><button class="mini cv-act" data-act="car-more" data-view="${escapeHTML(cfg.more_view)}">${icon('bolt')}Tous les réglages Tesla</button></div>` : '');
     if (!days.length) {
       intro.textContent = 'Statistiques pas encore calculées.';
       body.innerHTML = hero;

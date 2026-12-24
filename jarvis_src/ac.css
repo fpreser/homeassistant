@@ -1,0 +1,26 @@
+/* ---------- Jarvis : climatisation Panasonic ---------- */
+.ac-tile{justify-content:flex-start;gap:6px}
+.ac-art{width:100%;max-width:300px;height:auto;color:var(--symbol);margin:2px auto 0;overflow:visible}
+.ac-art .ac-flap{fill:currentColor;fill-opacity:.25}
+.ac-art .ac-air{stroke-dasharray:3 6;opacity:0;stroke-width:2}
+.ac-art .ac-led{fill:var(--symbol)}
+.ac-art.cool,.ac-art.heat,.ac-art.neutral{color:var(--ink)}
+.ac-art.cool .ac-air{stroke:var(--aqua);opacity:1;animation:current 1s linear infinite}
+.ac-art.heat .ac-air{stroke:var(--hot);opacity:1;animation:current 1s linear infinite}
+.ac-art.neutral .ac-air{stroke:var(--muted);opacity:.9;animation:current 1.4s linear infinite}
+.ac-art.cool .ac-led{fill:var(--aqua);filter:drop-shadow(0 0 4px var(--aqua))}
+.ac-art.heat .ac-led{fill:var(--hot);filter:drop-shadow(0 0 4px var(--hot))}
+.ac-art.neutral .ac-led{fill:var(--good)}
+.ac-art.sweep .ac-flow{transform-box:fill-box;transform-origin:50% 0;animation:acSweep 3.4s ease-in-out infinite alternate}
+.ac-art.off .ac-disp{opacity:.4}
+@keyframes acSweep{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+.ac-tile.active .car-status{color:var(--accent)}
+.ac-ctl{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:6px}
+.ac-temp{display:inline-flex;align-items:center;gap:8px}
+.ac-modes{display:flex;flex-wrap:wrap;gap:6px}
+.ac-mode.sel{background:var(--concave);color:var(--accent);box-shadow:var(--sunken-sm)}
+.ac-sels{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+.ac-sel{display:flex;flex-direction:column;gap:3px;font-size:11.5px;color:var(--muted)}
+.ac-sel select{width:100%}
+.ac-nap{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
+.ac-grid{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}

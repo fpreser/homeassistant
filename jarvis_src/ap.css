@@ -1,0 +1,40 @@
+/* ---------- Jarvis : électroménager ---------- */
+.ap-tile{justify-content:flex-start;gap:4px}
+.ap-tile .label{display:flex;align-items:center;gap:8px}
+.ap-pill{margin-left:auto;font-style:normal;font-size:10.5px;font-weight:650;letter-spacing:.6px;padding:3px 9px;border-radius:999px;color:var(--muted);background:var(--low);box-shadow:var(--sunken-sm)}
+.ap-pill.on{color:var(--good);background:color-mix(in srgb,var(--good) 14%,var(--low))}
+.ap-art{--ap:var(--hot);width:100%;max-width:210px;height:auto;color:var(--symbol);margin:4px auto 2px;overflow:visible}
+.ap-art.ap-dishwasher,.ap-art.ap-washer{--ap:var(--aqua)}
+.ap-art .ap-led{fill:var(--symbol);stroke:none}
+.ap-art .ap-glow{fill:transparent}
+.ap-art .ap-water,.ap-art .ap-wave,.ap-art .ap-steam,.ap-art .ap-heat,.ap-art .ap-drip{opacity:0}
+.ap-art .ap-plate{fill:transparent}
+.ap-art .ap-slot{fill:transparent}
+.ap-art .ap-drum{transform-box:fill-box;transform-origin:center}
+.ap-art.on{color:var(--ink)}
+.ap-art.on .ap-led{fill:var(--ap);filter:drop-shadow(0 0 4px var(--ap))}
+.ap-art.on .ap-glow{fill:var(--ap);fill-opacity:.1}
+.ap-art.run .ap-glow{fill-opacity:.2;filter:drop-shadow(0 0 6px var(--ap))}
+.ap-art .ap-plate.lit{fill:var(--hot);fill-opacity:.35;stroke:var(--hot);filter:drop-shadow(0 0 6px var(--hot))}
+.ap-art .ap-heat{stroke:var(--hot)}
+.ap-art.run .ap-heat,.ap-art .ap-plate.lit + circle + .ap-heat{opacity:1;animation:apRise 1.6s ease-in-out infinite alternate}
+.ap-art.run .ap-water{opacity:1;stroke:var(--aqua);stroke-dasharray:3 6;animation:current 1s linear infinite}
+.ap-art.run .ap-wave{opacity:1;stroke:var(--hot);stroke-dasharray:6 6;animation:current 1.2s linear infinite}
+.ap-art.run .ap-steam{opacity:1;stroke:var(--muted);animation:apRise 2.2s ease-in-out infinite alternate}
+.ap-art.ap-iron.run .ap-steam{stroke:var(--hot)}
+.ap-art.run .ap-drip{opacity:1;stroke:var(--hot);stroke-width:2;stroke-dasharray:3 4;animation:current .8s linear infinite}
+.ap-art.run .ap-drum{animation:orbit 3.2s linear infinite}
+.ap-art.ap-toaster.run .ap-slot{fill:var(--hot);fill-opacity:.55;stroke:var(--hot);filter:drop-shadow(0 0 6px var(--hot))}
+.ap-tile.on .car-status{color:var(--accent)}
+.ap-bar{margin-top:6px}
+@keyframes apRise{from{transform:translateY(3px);opacity:.35}to{transform:translateY(-3px);opacity:1}}
+.ap-art.ap-kettle.run .ap-glow{fill:var(--hot);fill-opacity:.3}
+.ap-art.ap-kettle.run .ap-heat{animation:none;opacity:1}
+.ap-art .ap-blowair,.ap-art .ap-fan{transform-box:fill-box;transform-origin:center}
+.ap-art .ap-blowair{opacity:0}
+.ap-art.run .ap-bars{stroke:var(--hot);filter:drop-shadow(0 0 3px var(--hot))}
+.ap-art.blow .ap-fan{animation:orbit .9s linear infinite;stroke:var(--hot)}
+.ap-art.blow .ap-blowair{opacity:1;stroke:var(--hot);animation:apRise 1.2s ease-in-out infinite alternate}
+.ap-art.ap-heater.run .ap-heat{stroke:var(--hot)}
+.ap-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:6px 0 4px}
+.ap-warn{color:var(--warn);font-size:11.5px;line-height:1.35}

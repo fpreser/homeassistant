@@ -194,7 +194,148 @@ rep("openings:'door',", "openings:'door',car:'bolt',")
 rep("    if (act === 'heat-mode') void this.heatMode(button.dataset.mode);\n",
     "    if (act === 'heat-mode') void this.heatMode(button.dataset.mode);\n    if (act === 'car-act') void this.carAction(Number(button.dataset.i));\n    if (act === 'car-tab') { this.carTab = button.dataset.tab; this.queue(); }\n    if (act === 'car-gla-refresh') void this.call('gla:refresh','pyscript','gla_stats_update',{},'Home Assistant nie przyjął polecenia.');\n")
 rep("  renderHeating() {\n", read("car_page.js") + "\n  renderHeating() {\n")
-rep("console.info('%c JARVIS %c v0.12.1-fr.1 (Aura domu) '", "console.info('%c JARVIS %c v0.12.1-fr.18 (Aura domu) '")
+# ---- onglet Réseau (network_page) ----
+rep("openings:'ouvertures', car:'voiture',", "openings:'ouvertures', car:'voiture', network:'reseau',")
+rep("openings:'Ouvertures',car:'Voitures',", "openings:'Ouvertures',car:'Voitures',network:'Réseau',")
+rep("<button data-go=\"car\" hidden>Voitures</button>", "<button data-go=\"car\" hidden>Voitures</button><button data-go=\"network\" hidden>Réseau</button>")
+rep("<div id=\"car-body\"></div></section>", "<div id=\"car-body\"></div></section>\n      <section id=\"network\" class=\"inner\" hidden><h1 class=\"page-title\">Réseau</h1><p class=\"intro\" id=\"network-intro\"></p><div id=\"network-body\"></div></section>")
+rep("'heating','openings','car',", "'heating','openings','car','network',")
+rep("    if (page === 'car') { if (this.voitureCfg()) this.renderCar(); else this.navigate('home'); }\n",
+    "    if (page === 'car') { if (this.voitureCfg()) this.renderCar(); else this.navigate('home'); }\n"
+    "    if (page === 'network') { if (this.netCfg()) this.renderNetwork(); else this.navigate('home'); }\n")
+rep("      case 'car': return Boolean(this.voitureCfg());\n", "      case 'car': return Boolean(this.voitureCfg());\n      case 'network': return Boolean(this.netCfg());\n")
+rep("car:'bolt',", "car:'bolt',network:'wifi',")
+rep("    if (act === 'car-act') void this.carAction(Number(button.dataset.i));\n",
+    "    if (act === 'car-act') void this.carAction(Number(button.dataset.i));\n"
+    "    if (act === 'net-act') void this.netRestart(button.dataset.key);\n"
+    "    if (act === 'net-filter') { this.netFilter = button.dataset.key; this.queue(); }\n"
+    "    if (act === 'net-node') { this.netNode = this.netNode === button.dataset.key ? null : button.dataset.key; this.queue(); }\n")
+tab_line_end = s.index("\n", s.index("const tabNames = {")) + 1
+s = s[:tab_line_end] + read("net_helpers.js") + s[tab_line_end:]
+rep("  renderHeating() {\n", read("net_page.js") + "\n  renderHeating() {\n")
+css_n = read("net.css").replace("`", "\\`").replace("${", "\\${")
+rep(".pos{width:100%;", css_n + ".pos{width:100%;")
+# ---- onglet Plus (more_page) : vues par blocs ----
+rep("car:'voiture', network:'reseau',", "car:'voiture', network:'reseau', more:'plus',")
+rep("car:'Voitures',network:'Réseau',", "car:'Voitures',network:'Réseau',more:'Plus',")
+rep("<button data-go=\"network\" hidden>Réseau</button>", "<button data-go=\"network\" hidden>Réseau</button><button data-go=\"more\" hidden>Plus</button>")
+rep("<div id=\"network-body\"></div></section>", "<div id=\"network-body\"></div></section>\n      <section id=\"more\" class=\"inner\" hidden><h1 class=\"page-title\">Plus</h1><p class=\"intro\" id=\"more-intro\"></p><div id=\"more-body\"></div></section>")
+rep("'heating','openings','car','network',", "'heating','openings','car','network','more',")
+rep("    if (page === 'network') { if (this.netCfg()) this.renderNetwork(); else this.navigate('home'); }\n",
+    "    if (page === 'network') { if (this.netCfg()) this.renderNetwork(); else this.navigate('home'); }\n"
+    "    if (page === 'more') { if (this.moreCfg()) this.renderMore(); else this.navigate('home'); }\n")
+rep("      case 'network': return Boolean(this.netCfg());\n", "      case 'network': return Boolean(this.netCfg());\n      case 'more': return Boolean(this.moreCfg());\n")
+rep("network:'wifi',", "network:'wifi',more:'rooms',")
+rep("    if (act === 'net-act') void this.netRestart(button.dataset.key);\n",
+    "    if (act === 'net-act') void this.netRestart(button.dataset.key);\n"
+    "    if (act === 'gx') void this.gxClick(button);\n"
+    "    if (act === 'car-more') { this.moreView = button.dataset.view; this.navigate('more'); }\n")
+rep("this.root.addEventListener('change', ev => { if (ev.target.matches('.dim'))",
+    "this.root.addEventListener('change', ev => { if (ev.target.matches('.gx-in')) void this.gxChange(ev.target); if (ev.target.matches('.dim'))")
+rep("  renderHeating() {\n", read("gx_page.js") + "\n  renderHeating() {\n")
+css_g = read("gx.css").replace("`", "\\`").replace("${", "\\${")
+rep(".pos{width:100%;", css_g + ".pos{width:100%;")
+# ---- Climatisation Panasonic : tuile type « ac » + onglet « Clim » (2026-12-19) ----
+tab_line_end = s.index("\n", s.index("const tabNames = {")) + 1
+s = s[:tab_line_end] + read("ac_helpers.js") + s[tab_line_end:]
+rep("    if (device.type === 'car') return this.carTile(device);\n",
+    "    if (device.type === 'car') return this.carTile(device);\n    if (device.type === 'ac') return this.acTile(device);\n")
+rep("car:'voiture', network:'reseau', more:'plus',", "ac:'clim', car:'voiture', network:'reseau', more:'plus',")
+rep("car:'Voitures',network:'Réseau',more:'Plus',", "ac:'Clim',car:'Voitures',network:'Réseau',more:'Plus',")
+rep("<button data-go=\"car\" hidden>Voitures</button>", "<button data-go=\"ac\" hidden>Clim</button><button data-go=\"car\" hidden>Voitures</button>")
+rep("<section id=\"car\" class=\"inner\" hidden>", "<section id=\"ac\" class=\"inner\" hidden><h1 class=\"page-title\">Climatisation</h1><p class=\"intro\" id=\"ac-intro\"></p><div id=\"ac-body\"></div></section>\n      <section id=\"car\" class=\"inner\" hidden>")
+rep("'heating','openings','car','network','more',", "'heating','openings','ac','car','network','more',")
+rep("    if (page === 'car') { if (this.voitureCfg()) this.renderCar(); else this.navigate('home'); }\n",
+    "    if (page === 'ac') { if (this.acCfg()) this.renderAc(); else this.navigate('home'); }\n"
+    "    if (page === 'car') { if (this.voitureCfg()) this.renderCar(); else this.navigate('home'); }\n")
+rep("      case 'car': return Boolean(this.voitureCfg());\n", "      case 'ac': return Boolean(this.acCfg());\n      case 'car': return Boolean(this.voitureCfg());\n")
+rep("car:'bolt',", "ac:'thermo',car:'bolt',")
+rep("  renderHeating() {\n", read("ac_methods.js") + "\n  renderHeating() {\n")
+css_ac = read("ac.css").replace("`", "\\`").replace("${", "\\${")
+rep(".pos{width:100%;", css_ac + ".pos{width:100%;")
+# ---- Raccourci « Chambre parentale » dans le menu + automatisations de pièce (2026-12-19) ----
+rep("ac:'Clim',car:'Voitures',", "suite:'Chambre parentale',ac:'Clim',car:'Voitures',")
+rep("<button data-go=\"ac\" hidden>Clim</button>", "<button data-go=\"suite\" hidden>Chambre parentale</button><button data-go=\"ac\" hidden>Clim</button>")
+rep("      case 'ac': return Boolean(this.acCfg());\n", "      case 'ac': return Boolean(this.acCfg());\n      case 'suite': return Boolean(this.config?.shortcut?.room);\n")
+rep("    if (go) this.navigate(go);\n", "    if (go) go === 'suite' ? this.navigate('room', this.config?.shortcut?.room) : this.navigate(go);\n")
+rep("    const tab = page === 'room' ? 'rooms' : page;\n    this.shadowRoot.querySelectorAll('.nav [data-go]')",
+    "    const tab = page === 'room' ? (this.config?.shortcut?.room && this.ui.area === this.config.shortcut.room ? 'suite' : 'rooms') : page;\n    this.shadowRoot.querySelectorAll('.nav [data-go]')")
+rep("      body += this.block('Urządzenia','device',devices ? `<div class=\"cards\">${devices}</div>` : '');\n",
+    "      body += this.block('Urządzenia','device',devices ? `<div class=\"cards\">${devices}</div>` : '');\n      body += this.roomActions(room);\n")
+rep("    if (act === 'gx') void this.gxClick(button);\n", "    if (act === 'gx') void this.gxClick(button);\n    if (act === 'room-act') void this.roomAct(button);\n")
+rep("  renderHeating() {\n", read("room_actions.js") + "\n  renderHeating() {\n")
+# ---- Électroménager : tuile type « appliance » (Miele, Bosch, prises de courant), 2026-12-19 ----
+tab_line_end = s.index("\n", s.index("const tabNames = {")) + 1
+s = s[:tab_line_end] + read("ap_helpers.js") + s[tab_line_end:]
+rep("    if (device.type === 'car') return this.carTile(device);\n",
+    "    if (device.type === 'car') return this.carTile(device);\n    if (device.type === 'appliance') return this.apTile(device);\n")
+rep("  renderHeating() {\n", read("ap_methods.js") + "\n  renderHeating() {\n")
+css_ap = read("ap.css").replace("`", "\\`").replace("${", "\\${")
+rep(".pos{width:100%;", css_ap + ".pos{width:100%;")
+# ---- PC : tuile type « pc » (écran + tour, allumé d'après la puissance de la prise), 2026-12-19 ----
+tab_line_end = s.index("\n", s.index("const tabNames = {")) + 1
+s = s[:tab_line_end] + read("pc_helpers.js") + s[tab_line_end:]
+rep("    if (device.type === 'car') return this.carTile(device);\n",
+    "    if (device.type === 'car') return this.carTile(device);\n    if (device.type === 'pc') return this.pcTile(device);\n")
+rep("  renderHeating() {\n", read("pc_methods.js") + "\n  renderHeating() {\n")
+css_pc = read("pc.css").replace("`", "\\`").replace("${", "\\${")
+rep(".pos{width:100%;", css_pc + ".pos{width:100%;")
+rep("console.info('%c JARVIS %c v0.12.1-fr.1 (Aura domu) '", "console.info('%c JARVIS %c v0.12.1-fr.41 (Aura domu) '")
 
+# ---- barre d'onglets : ne recentrer l'onglet actif que s'il change ou si la largeur change (2026-12-19) ----
+# Avant, revealTab() tournait à chaque rafraîchissement HA et ramenait la barre de force sur l'onglet actif
+# pendant que l'utilisateur la faisait défiler (iPhone : « ça revient »).
+rep("    if (!cur || nav.scrollWidth <= nav.clientWidth) return;\n",
+    "    if (!cur || nav.scrollWidth <= nav.clientWidth) return;\n"
+    "    const revealKey = cur.dataset.go + '|' + nav.clientWidth;\n"
+    "    if (this._revealKey === revealKey) return;\n"
+    "    this._revealKey = revealKey;\n")
+
+# ---- dashboard Noël : élément custom:jarvis-noel ajouté en fin de module (2026-12-21) ----
+s = s + "\nconst NOEL_CSS = `" + read("noel.css").replace("`", "\\`").replace("${", "\\${") + "`;\n" + read("noel.js")
+
+# ---- barre d'onglets glissable : souris (glisser), molette, doigt ; flèches ‹ › sur ordinateur (2026-12-21) ----
+import re as _re
+_i = s.index('<nav class="nav"')
+s = s[:_i] + '<button class="nav-arrow left" data-dir="-1" aria-label="Onglets précédents" hidden>‹</button>' + s[_i:]
+_j = s.index('</nav>', _i)
+s = s[:_j + 6] + '<button class="nav-arrow right" data-dir="1" aria-label="Onglets suivants" hidden>›</button>' + s[_j + 6:]
+rep("    this.root.addEventListener('pointermove',ev => this.lightTile(ev),{passive:true});\n",
+    "    this.root.addEventListener('pointermove',ev => this.lightTile(ev),{passive:true});\n    this.navSwipe();\n")
+rep("  revealTab() {\n", read("nav_swipe.js") + "\n  revealTab() {\n    this.navArrows();\n")
+css_nav = read("nav_swipe.css").replace("`", "\\`").replace("${", "\\${")
+rep(".pos{width:100%;", css_nav + ".pos{width:100%;")
+
+# ---- pièce Garage : les 2 voitures comme dans l'onglet Voitures (rooms[].devices type: car + split, type: gla) (2026-12-21) ----
+rep("    if (device.type === 'car') return this.carTile(device);\n",
+    "    if (device.type === 'car') return this.carTile(device);\n    if (device.type === 'gla') return this.glaHero(device);\n")
+
+# ---- onglet Chauffage : appoints électriques et climatisations (heating_page.extra = appareils de pièce) (2026-12-21) ----
+rep("</div><div class=\"heat-rooms\">${roomTiles}</div></div>${foot}`)",
+    "</div><div class=\"heat-rooms\">${roomTiles}</div></div>${foot}${(()=>{ const ex = this.heatCfg()?.extra || []; if (!ex.length) return ''; return this.block(this.heatCfg().extra_title || 'Appoints électriques et climatisations','bolt',`<div class=\"cards heat-extra\">${ex.map(d => this.deviceCard(d)).join('')}</div>`); })()}`)")
+
+# ---- salon : téléviseur Sony Bravia 8 et ampli Onkyo TX-RZ710 dessinés (rooms[].devices type: tv / avr) (2026-12-21) ----
+tab_line_end = s.index("\n", s.index("const tabNames = {")) + 1
+s = s[:tab_line_end] + read("av_helpers.js") + s[tab_line_end:]
+rep("    if (device.type === 'car') return this.carTile(device);\n    if (device.type === 'gla') return this.glaHero(device);\n",
+    "    if (device.type === 'car') return this.carTile(device);\n    if (device.type === 'gla') return this.glaHero(device);\n    if (device.type === 'tv') return this.tvTile(device);\n    if (device.type === 'avr') return this.avrTile(device);\n")
+rep("  renderHeating() {\n", read("av_methods.js") + "\n  renderHeating() {\n")
+css_av = read("av.css").replace("`", "\\`").replace("${", "\\${")
+rep(".pos{width:100%;", css_av + ".pos{width:100%;")
+
+# ---- listes déroulantes : ne pas redessiner un bloc tant qu'une liste (select) y est ouverte (2026-12-24) ----
+# Avant, chaque variation d'une valeur affichée (puissance de la prise TV, volume de l'ampli…) remplaçait tout le bloc
+# et refermait la liste native en cours de sélection. Garde-fou de 60 s ; mise à jour immédiate à la fermeture.
+rep("    if (focus?.matches?.('.dim, .pos') && container.contains(focus) && this.dragging) return;\n",
+    "    if (focus?.matches?.('.dim, .pos') && container.contains(focus) && this.dragging) return;\n"
+    "    if (focus?.tagName === 'SELECT' && container.contains(focus) && Date.now() - (this.selOpenAt || 0) < 60000) return;\n")
+rep("    this.root.addEventListener('pointermove',ev => this.lightTile(ev),{passive:true});\n",
+    "    this.root.addEventListener('pointermove',ev => this.lightTile(ev),{passive:true});\n"
+    "    this.root.addEventListener('focusin',ev => { if (ev.target?.tagName === 'SELECT') this.selOpenAt = Date.now(); });\n"
+    "    this.root.addEventListener('focusout',ev => { if (ev.target?.tagName === 'SELECT') { this.selOpenAt = 0; this.queue(); } });\n")
+
+from depol import depol
+
+s = depol(s, fr)
 open(out_path, "w", encoding="utf-8", newline="\n").write(s)
 print("OK", out_path, len(s), "caractères,", len(fr), "traductions FR")

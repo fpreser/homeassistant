@@ -171,7 +171,6 @@ logbook:
 # HomeKit (pont « Home Assistant Bridge ») : uniquement les lumières, volets et
 # Velux des dashboards Habergy/Jarvis (liste explicite, 2026-12-06 ; avant :
 # domaines light/switch/climate/cover entiers, > 150 accessoires).
-# Les caméras de la sonnette ont leurs propres ponts (créés depuis l'UI).
 homekit:
   filter:
     include_entities:
@@ -219,7 +218,7 @@ homekit:
       - light.salon_prises
       - light.salon_table
       # Lumières extérieures
-      - light.buis_exterieur
+      - light.buis
       - light.cour_entree
       - light.jardin_exterieur_porte
       - light.jardin_passage
@@ -321,6 +320,17 @@ sensor:
     max_age:
       minutes: 2
 
+  # Temps d'allumage du PC de Louis depuis lundi 00:00 (heures). Historique conservé 10 jours (recorder),
+  # donc seule la semaine en cours est fiable ; le compteur démarre avec le capteur binary_sensor.pc_louis_allume.
+  - platform: history_stats
+    name: "PC Louis heures semaine"
+    unique_id: pc_louis_heures_semaine
+    entity_id: binary_sensor.pc_louis_allume
+    state: "on"
+    type: time
+    start: "{{ now().replace(hour=0, minute=0, second=0, microsecond=0) - timedelta(days=now().weekday()) }}"
+    end: "{{ now() }}"
+
 prometheus:
   namespace: hass
   filter:
@@ -352,13 +362,20 @@ lovelace:
       icon: mdi:robot-happy-outline
       show_in_sidebar: true
       filename: dashboards/jarvis.yaml
+    lovelace-noel:
+      mode: yaml
+      title: Noël
+      icon: mdi:pine-tree
+      show_in_sidebar: true
+      filename: dashboards/noel.yaml
 
 # === CARTES CHARGÉES SUR TOUTES LES PAGES ===
 # Jarvis : adaptation française d'Aura domu (MIT), voir dashboards/jarvis.yaml.
+# Le même fichier définit aussi la carte custom:jarvis-noel (dashboards/noel.yaml).
 # Changer ?v= après chaque mise à jour du fichier (cache navigateur).
 frontend:
   extra_module_url:
-    - /local/jarvis/jarvis.js?v=0.12.1-fr.18
+    - /local/jarvis/jarvis.js?v=0.12.1-fr.41
 
 # === COMPTEURS DU JOUR (onglet Énergie de Jarvis) ===
 # Remis à zéro à minuit ; partent de 0 à leur création.

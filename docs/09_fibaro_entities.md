@@ -3,7 +3,8 @@
 > Généré le 2026-05-17 depuis Fibaro HC3 (192.168.1.12) et registre HA  
 > Nettoyage 2026-05-17 : 55 entités supprimées (fantômes + doublons) + 70 renames (IDs techniques retirés)  
 > Mise à jour 2026-05-28 : remplacement module Z-Wave Node 57 (HC3 232/233 → 271/272/273) + nettoyage fantômes 142/143  
-> Vérifié le 2026-07-05 : correction Cuisine Évier (86/88 n'ont pas d'entité `light.*`) et Fer à repasser (plus de `light.guirlande_escalier`) ; ajout Node 57.0 (270, non affecté) et nouveau module Node 58 (275, non affecté)
+> Vérifié le 2026-07-05 : correction Cuisine Évier (86/88 n'ont pas d'entité `light.*`) et Fer à repasser (plus de `light.guirlande_escalier`) ; ajout Node 57.0 (270, non affecté) et nouveau module Node 58 (275, non affecté)  
+> Mise à jour 2026-12-21 : nouveaux modules Noël — guirlandes de l'escalier (Node 60 → 284, Node 61 → 286) et buis du jardin (Node 62 → 288, remplace l'ancien Node 54 → 260, indisponible) ; utilisés par l'automatisation « XMAS Lights »
 
 
 ## Salon
@@ -83,7 +84,8 @@
 | 26 | Passage | 💡 | `light.jardin_passage` |
 | 27 | 8.2 FGD 212 | 💡 | `—` |
 | 197 | Pompe à eau | 📡 | `switch.jardin_pompe_a_eau` |
-| 260 | Buis Extérieur | 📡 | `light.buis_exterieur` |
+| 260 | Buis Extérieur (ancien module Node 54, **indisponible**, remplacé par 288) | 📡 | `light.buis_exterieur` |
+| 288 | Buis (Node 62) | 💡 | `light.buis` |
 
 ## Salle de douche
 
@@ -137,6 +139,8 @@
 | 239 | Lumière Escalier | 📡 | `sensor.hall_entree_lumiere` |
 | 240 | 47.0 Seismometer | 📡 | `sensor.escalier_seismometer` |
 | 241 | 47.0 Accelerometer | 📡 | `binary_sensor.escalier_accelerometer` |
+| 284 | Guirlande bas (Node 60) | 💡 | `light.escalier_guirlande_bas` |
+| 286 | Guirlande Haut (Node 61) | 💡 | `light.escalier_guirlande_haut` |
 
 ## Buanderie
 

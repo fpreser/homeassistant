@@ -1,0 +1,26 @@
+
+/* ---------- Jarvis : dashboard Noël ---------- */
+.nl-page{padding-top:26px}
+.nl-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.nl-actions{display:flex;gap:10px;flex-wrap:wrap}
+.nl-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+.nl-tile{justify-content:flex-start;gap:6px;min-height:300px}
+.nl-tile .label{display:flex;align-items:center;gap:8px;width:100%;max-width:none;pointer-events:auto}
+.nl-tile .label .toggle{margin-left:auto;width:40px;height:40px;border-radius:50%;display:grid;place-items:center}
+.nl-art{width:100%;max-width:300px;height:auto;margin:6px auto 2px;color:var(--symbol);overflow:visible}
+.nl-tile.lit .nl-art{color:var(--ink)}
+.nl-wire{stroke:var(--symbol);stroke-width:.9;opacity:.55}
+.nl-bulb{fill:var(--low);stroke:var(--symbol);stroke-width:.8}
+.nl-tile.lit .nl-bulb{stroke:none;animation:nlTwinkle 2.2s ease-in-out infinite}
+.nl-tile.lit .nl-c0{fill:var(--hot);filter:drop-shadow(0 0 4px var(--hot))}
+.nl-tile.lit .nl-c1{fill:var(--warn);filter:drop-shadow(0 0 4px var(--warn))}
+.nl-tile.lit .nl-c2{fill:var(--good);filter:drop-shadow(0 0 4px var(--good))}
+.nl-tile.lit .nl-c3{fill:var(--aqua);filter:drop-shadow(0 0 4px var(--aqua))}
+.nl-star{fill:transparent}
+.nl-tile.lit .nl-star{fill:var(--warn);stroke:var(--warn);filter:drop-shadow(0 0 6px var(--warn))}
+.nl-prog ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:13.5px}
+.nl-prog small{color:var(--muted);font-size:12px;margin-top:8px}
+.nl-prog{min-height:0;justify-content:flex-start;align-items:stretch}
+.mini.on{color:var(--good)}
+@keyframes nlTwinkle{0%,100%{opacity:1}50%{opacity:.45}}
+@media (max-width:760px){.nl-cards{grid-template-columns:minmax(0,1fr)}.nl-tile{min-height:0}}

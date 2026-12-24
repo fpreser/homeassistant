@@ -1,0 +1,45 @@
+######################################################################
+#        NOËL — lumières de Noël (carte custom:jarvis-noel)
+######################################################################
+#
+# Carte définie dans config/www/jarvis/jarvis.js (sources : jarvis_src/noel.js,
+# noel.css), même matériau et même thème clair/sombre que Jarvis.
+# Chaque tuile : dessin (guirlande qui scintille quand elle est allumée),
+# bouton marche/arrêt, puissance et compteur d'énergie de la prise Fibaro.
+# « Programme automatique » : active/désactive l'automatisation XMAS Lights.
+######################################################################
+
+title: Noël
+views:
+  - title: Noël
+    path: noel
+    type: panel
+    cards:
+      - type: custom:jarvis-noel
+        title: Noël
+        automation: automation.xmaslights
+        schedule:
+          - "Allumage à 06:00, extinction à 08:00"
+          - "Allumage 20 min après le coucher du soleil"
+          - "22:30 : sapin et rambardes de l'escalier éteints"
+          - "01:00 : tout éteint (dont le buis)"
+        items:
+          - entity: light.guirlande_sapin
+            name: Sapin (Twinkly)
+            kind: tree
+            effect_select: select.guirlande_sapin_mode
+          - entity: light.buis
+            name: Buis du jardin
+            kind: buis
+            power: sensor.jardin_buis_power
+            energy: sensor.jardin_buis_energy
+          - entity: light.escalier_guirlande_haut
+            name: Rambarde de l'escalier · haut
+            kind: rail_top
+            power: sensor.escalier_guirlande_haut_power
+            energy: sensor.escalier_guirlande_haut_energy
+          - entity: light.escalier_guirlande_bas
+            name: Rambarde de l'escalier · bas
+            kind: rail_bottom
+            power: sensor.escalier_guirlande_bas_power
+            energy: sensor.escalier_guirlande_bas_energy

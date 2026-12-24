@@ -21,3 +21,35 @@
     unit_of_measurement: "kWh"
     device_class: energy
     icon: mdi:solar-power
+
+#####################################################################
+# PC de Louis (tuile Jarvis, chambre de Louis) : allumé / éteint d'après
+# la consommation de la prise Fibaro (éteint ≈ 10 W, allumé 60–330 W).
+#   - binary_sensor.pc_louis_allume : > 30 W, avec 1 min de délai à l'extinction
+#   - sensor.pc_louis_dernier_changement : heure du dernier allumage/extinction
+#     (sensor déclenché par trigger : l'état est restauré après un redémarrage de HA)
+#   - sensor.pc_louis_heures_semaine : voir configuration.yaml (history_stats)
+#####################################################################
+
+- binary_sensor:
+  - name: "PC Louis allumé"
+    unique_id: binary_sensor.pc_louis_allume
+    default_entity_id: binary_sensor.pc_louis_allume
+    device_class: power
+    state: >-
+      {{ states('sensor.chambre_louis_pc_louis_power') | float(0) > 30 }}
+    delay_off: "00:01:00"
+    availability: >-
+      {{ has_value('sensor.chambre_louis_pc_louis_power') }}
+
+- triggers:
+    - trigger: state
+      entity_id: binary_sensor.pc_louis_allume
+      from: ["on", "off"]
+      to: ["on", "off"]
+  sensor:
+    - name: "PC Louis dernier changement"
+      unique_id: sensor.pc_louis_dernier_changement
+      default_entity_id: sensor.pc_louis_dernier_changement
+      device_class: timestamp
+      state: "{{ now().isoformat() }}"

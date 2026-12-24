@@ -1,0 +1,65 @@
+/* ---------- Jarvis : onglet Réseau ---------- */
+.tile.net-topo{margin-bottom:15px}
+.net-map{display:flex;align-items:flex-end;justify-content:center;width:100%;padding-top:6px}
+.net-node{display:flex;flex-direction:column;align-items:center;gap:5px;flex:0 1 210px;min-width:0;text-align:center}
+.net-node .big-value{margin:2px 0 0}
+.net-node small{color:var(--muted);font-size:12px}
+.net-node .cv-act{margin-top:6px}
+.net-pick{display:block;width:100%;background:none;border:0;padding:0;cursor:pointer;border-radius:18px}
+.orbi{display:block;width:96px;max-width:100%;height:auto;margin:0 auto;transition:transform .24s ease}
+.net-node.router .orbi{width:122px}
+.net-pick:hover .orbi,.net-node.sel .orbi{transform:translateY(-5px)}
+.orbi-shadow{fill:#000;opacity:.16}
+.orbi-logo{font-size:25px;font-weight:300;letter-spacing:.5px;fill:#96989d;font-family:inherit}
+.cv-chart svg.orbi{width:96px}
+.cv-chart .net-node.router svg.orbi{width:122px}
+.cv-chart svg.orbi text{font-size:25px;fill:#96989d}
+.orbi-led{fill:none;stroke:#3aa0ff;stroke-width:5;stroke-linecap:round;filter:drop-shadow(0 0 5px #3aa0ff)}
+.orbi.off .orbi-led{stroke:#d9468f;filter:drop-shadow(0 0 5px #d9468f);animation:carPulse 1.4s ease-in-out infinite}
+.net-title{font-size:14px}
+.net-state{font-size:12px;color:var(--good);font-weight:550}
+.net-state.down{color:var(--bad)}
+.net-link{position:relative;flex:1 1 70px;max-width:150px;height:0;border-top:3px dotted var(--symbol);opacity:.5;margin:0 6px 250px}
+.net-link.on{opacity:1}
+.net-link.on.wired{border-top:3px solid var(--aqua)}
+.net-link.on.wifi{border-top:3px dashed var(--aqua)}
+.net-link small{position:absolute;left:0;right:0;bottom:9px;text-align:center;font-size:11px;color:var(--muted);white-space:nowrap}
+.net-bh{display:none;font-size:11px;color:var(--muted)}
+.net-chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 6px;font-size:13px;color:var(--muted)}
+.net-chip svg,.cv-chart .net-chip svg{width:18px;height:18px}
+.net-lists{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;margin-bottom:15px;align-items:start}
+.net-lists.one{grid-template-columns:minmax(0,1fr)}
+.tile.net-list{margin:0}
+.net-list ul{list-style:none;margin:0;padding:0;width:100%;display:flex;flex-direction:column}
+.net-lists.one ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));column-gap:28px}
+.net-dev{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid color-mix(in srgb,var(--symbol) 25%,transparent)}
+.cv-chart .net-dev svg{width:21px;height:21px;flex:none;color:var(--muted)}
+.net-name{display:flex;flex-direction:column;min-width:0;flex:1}
+.net-name b{font-size:13px;font-weight:550;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.net-name small{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.net-side{display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex:none}
+.net-band{font-style:normal;font-size:10.5px;font-weight:600;padding:1px 7px;border-radius:8px;color:var(--muted);box-shadow:inset 0 0 0 1px color-mix(in srgb,currentColor 45%,transparent)}
+.net-band.wired{color:var(--ink)}
+.net-band.g5{color:var(--aqua)}
+.net-band.g6{color:var(--good)}
+.net-band.g2{color:var(--warn)}
+.net-dev.blocked .net-band{color:var(--bad)}
+.net-sig{display:inline-flex;align-items:flex-end;gap:2px;height:11px}
+.net-sig i{width:3px;border-radius:1px;background:var(--symbol);opacity:.3}
+.net-sig i:nth-child(1){height:4px}.net-sig i:nth-child(2){height:6px}.net-sig i:nth-child(3){height:8px}.net-sig i:nth-child(4){height:11px}
+.net-sig i.on{background:var(--aqua);opacity:1}
+.net-sig.weak i.on{background:var(--bad)}
+.cv-act.arm{color:var(--bad);box-shadow:inset 0 0 0 1px var(--bad)}
+@media (max-width:1100px){.net-lists{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:700px){.net-lists{grid-template-columns:minmax(0,1fr)}.net-link{display:none}.net-bh{display:block}.net-map{gap:8px;align-items:flex-start}.net-node{flex:1 1 0}.orbi,.cv-chart svg.orbi{width:64px}.net-node.router .orbi,.cv-chart .net-node.router svg.orbi{width:80px}.net-node .cv-act{padding:6px 8px;font-size:11px}}
+.net-bh::before{content:"";display:inline-block;width:14px;margin-right:5px;vertical-align:middle;border-top:2px dotted var(--symbol)}
+.net-bh.wired::before{border-top:2px solid var(--aqua)}
+.net-bh.wifi::before{border-top:2px dashed var(--aqua)}
+.net-name .net-mac{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10.5px;letter-spacing:.2px;opacity:.85}
+.net-macs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:15px;margin:15px 0}
+.tile.net-macbox{margin:0}
+.net-macbox .device-rows{width:100%}
+.net-macbox .device-rows>div{flex-wrap:wrap;gap:2px 10px}
+.net-macbox .net-mac{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;letter-spacing:.2px;white-space:nowrap}
+.net-away{margin-bottom:15px}
+.net-away ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));column-gap:28px}

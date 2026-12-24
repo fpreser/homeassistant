@@ -51,3 +51,4 @@
 .cv-act{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 16px}
 .cv-act svg{width:18px;height:18px}
 .cv-act.on{color:var(--hot);box-shadow:inset 0 0 0 1px var(--hot)}
+.cards .car-tile.car-split{grid-column:1/-1}

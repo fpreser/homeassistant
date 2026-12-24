@@ -62,10 +62,7 @@
 
 ### Sonnette
 
-- Automation **"Sonnette appuyee"** : au declenchement de la sonnette connectee
-  - Capture une photo (snapshot camera)
-  - Diffuse une alerte audio
-  - Notifie Fabien et Gillian avec la photo
+Retiree le 2026-12-24 : la sonnette connectee n'etait plus joignable. L'automation **« Sonnette appuyee »** (photo, alerte audio, notifications), les cartes des dashboards Habergy et Jarvis et ses entites (camera, mouvement) ont ete supprimees ou desactivees.
 
 ### UPS (onduleur electrique)
 

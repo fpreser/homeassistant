@@ -1868,15 +1868,11 @@
           ]
         },
         {
-          "title": "Camera",
+          "title": "Présence et pompe",
           "path": "camera",
-          "icon": "mdi:cctv",
+          "icon": "mdi:home-account",
           "badges": [],
           "cards": [
-            {
-              "type": "picture-entity",
-              "entity": "camera.sonnette"
-            },
             {
               "type": "entities",
               "entities": [
@@ -1935,12 +1931,6 @@
                 }
               ],
               "title": "Home"
-            },
-            {
-              "type": "picture",
-              "image": {
-                "media_content_id": "/local/tmp/snapshot-doorbell.jpg"
-              }
             }
           ]
         },
@@ -3176,6 +3166,27 @@
                         ]
                       },
                       {
+                        "type": "horizontal-stack",
+                        "cards": [
+                        {
+                          "type": "custom:mushroom-light-card",
+                          "entity": "light.escalier_guirlande_bas",
+                          "name": "Guirlande bas",
+                          "icon": "mdi:string-lights",
+                          "show_brightness_control": false,
+                          "collapsible_controls": false
+                        },
+                        {
+                          "type": "custom:mushroom-light-card",
+                          "entity": "light.escalier_guirlande_haut",
+                          "name": "Guirlande haut",
+                          "icon": "mdi:string-lights",
+                          "show_brightness_control": false,
+                          "collapsible_controls": false
+                        }
+                        ]
+                      },
+                      {
                         "type": "custom:mushroom-title-card",
                         "title": "Salon"
                       },
@@ -3204,6 +3215,19 @@
                             "collapsible_controls": false,
                             "name": "Ext"
                           }
+                        ]
+                      },
+                      {
+                        "type": "horizontal-stack",
+                        "cards": [
+                        {
+                          "type": "custom:mushroom-light-card",
+                          "entity": "light.guirlande_sapin",
+                          "name": "Guirlande sapin",
+                          "icon": "mdi:string-lights",
+                          "show_brightness_control": false,
+                          "collapsible_controls": false
+                        }
                         ]
                       },
                       {

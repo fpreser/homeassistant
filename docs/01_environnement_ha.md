@@ -16,7 +16,7 @@
 | Integration | Usage | Entites cles |
 |---|---|---|
 | **Evohome** (Honeywell) | Chauffage central, 12 zones | `climate.hall_entree`, `climate.salon`, `climate.cuisine`, `climate.salle_a_manger`, `climate.hall_nuit`, `climate.polyvalent`, `climate.ch_emma`, `climate.ch_louis`, `climate.bureau_fabien`, `climate.chambre_amis`, `climate.salle_de_bain`, `climate.wc_bas` |
-| **HomeKit** | Pont vers Apple Home : liste explicite de 49 entités (lumières, volets, Velux des dashboards) dans `configuration.yaml` depuis le 06/12/2026 ; 2 ponts caméra (sonnette) créés depuis l'UI | -- |
+| **HomeKit** | Pont vers Apple Home : liste explicite de 49 entités (lumières, volets, Velux des dashboards) dans `configuration.yaml` depuis le 06/12/2026 (le 21/12/2026 : `light.buis_exterieur`, indisponible, remplacé par `light.buis`) ; 2 ponts caméra « Sonnette » (créés depuis l'UI, mode accessoire) devenus inutiles depuis le retrait de la sonnette le 24/12/2026 : à supprimer dans Paramètres → HomeKit | -- |
 | **Prometheus** | Export metriques (lights, sensors, binary_sensors) — namespace `hass` | -- |
 | **Tesla Fleet API** | Voiture Tesla Model Y "F.R.I.D.A.Y" | `switch.f_r_i_d_a_y_charge`, `number.f_r_i_d_a_y_charge_current`, `sensor.f_r_i_d_a_y_charger_current`, `sensor.f_r_i_d_a_y_niveau_de_batterie`, `number.f_r_i_d_a_y_charge_limit`, `device_tracker.f_r_i_d_a_y_location` |
 | **SMA (Solar)** | 2 onduleurs photovoltaiques SB 5.0 | `sensor.sb5_0_1av_41_208_grid_power`, `sensor.sb5_0_1av_41_345_grid_power`, `sensor.sb5_0_1av_41_208_voltage_l1`, `sensor.sb5_0_1av_41_345_voltage_l1` |
@@ -58,6 +58,7 @@ Toutes les lumieres sont monitorees en puissance (W). Zones :
 - **RDC** : Jardin passage, Terrasse, Terrasse bois, Salon (table, exterieur, prises), Salle a manger (table, exterieur), Cuisine (passage, ilot, evier), Hall d'entree (porte, escalier, principal)
 - **Etage** : Hall de nuit (veilleuses, principal), Salle de douche
 - **Grenier** : Grenier, Chambre grenier (entree, principal), Escalier palier 2eme
+- **Noel** (automatisation « XMAS Lights », `automation.xmaslights` dans `automations.yaml`) : sapin Twinkly `light.guirlande_sapin`, buis du jardin `light.buis` (Fibaro Node 62, remplace `light.buis_exterieur`), guirlandes de l'escalier `light.escalier_guirlande_bas` et `light.escalier_guirlande_haut` (Fibaro Node 60/61). Allumage a 06:00 et 20 min apres le coucher du soleil ; extinction a 08:00 ; a 22:30 sapin + escalier ; a 01:00 tout (dont le buis). Entites corrigees le 2026-12-21
 
 ### Prises connectees monitorees
 
@@ -77,7 +78,6 @@ Toutes les lumieres sont monitorees en puissance (W). Zones :
 
 - **Tony** : Robot tondeuse (`lawn_mower.tony`)
 - **Velux** : Ouvrants motorises
-- **Sonnette** : Sonnette connectee avec notification
 - **Awtrix Light** : Afficheur LED matriciel (apps Tesla, conso nette, temperature, humidite, batterie, poubelles, Mercedes, lave-vaisselle, machine a laver, trajet matin)
 - **Harmony Hub** : Telecommande universelle (emulated_roku)
 - **Fibaro Button** : Bouton cuisine ilot
@@ -97,7 +97,7 @@ Toutes les lumieres sont monitorees en puissance (W). Zones :
 - **Systeme principal** : Honeywell Evohome, 12 zones avec thermostats individuels
 - **Chaudiere** : Viessmann Vitodens (eau chaude sanitaire)
 - **Climatisation** : Panasonic Comfort Cloud
-- **Radiateurs electriques d'appoint** : Salle de bain + Salle de douche (coupure auto apres 1h/40min)
+- **Radiateurs electriques d'appoint** : Salle de bain + Salle de douche (coupure auto apres 1h/40min) ; Bureau Fabien : radiateur Tuya `climate.radiateur_bureau_fabien` (ancien id `climate.radiateur_bureau_gillian`, renomme le 2026-12-21)
 - **Combustible = propane en citerne** (Antargaz, 2 950 L, pas de gaz de ville) : niveau scrape via Python (`sensor.gaz_tank_level` en %, 1 % ≈ 30 L). Calibration du 2026-11-21 sur 3 mois : **1 « m³ » ViCare ≈ 1,6 L de propane** (≈ 10 kWh/m³, fourchette 1,5-1,75). Livraison 2026-02-06 : 2 190 L a 0,67 €/L HTVA, remise de 0,0744 €/L au-dela de 2 000 L livres (prix net ≈ 0,60 €/L HTVA, 0,72 € TVAC). Attention : un echec du scrape ecrit 0 % (trou du 2026-08-10 au 29) ; ne pas l'interpreter comme une citerne vide
 
 ## Structure des fichiers de config

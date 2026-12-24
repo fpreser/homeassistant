@@ -29,7 +29,9 @@ views:
         weather_entity: weather.forecast_home
         climate_entity: climate.salon
         power_entity: sensor.power_home
-        hidden_tabs: [bins, f1]
+        hidden_tabs: [bins, f1, climate]      # « Climat » fait doublon avec Pièces et Chauffage (2026-12-19)
+        shortcut:                             # lien direct dans le menu principal vers la page d'une pièce
+          room: chambre-parentale
         scenes:
           - {entity: scene.ouverture_volets, name: Ouvrir les volets, icon: sunrise}
           - {entity: scene.fermeture_volets, name: Fermer les volets, icon: moon}
@@ -50,9 +52,20 @@ views:
             climate:
               - {entity: climate.salon, name: Radiateurs (Evohome)}
             media:
-              - {entity: media_player.bravia_8, name: Téléviseur}
-              - {entity: media_player.ampli_salon, name: Ampli Onkyo}
               - {entity: media_player.enceintes_bas, name: Enceintes du bas, speaker: true}
+            devices:
+              # Sony Bravia 8 : braviatv (volume, entrées) + Android TV Remote (marche/arrêt, application) + prise Fibaro (consommation)
+              - type: tv
+                name: Sony Bravia 8
+                media: media_player.bravia_8_3
+                power: remote.bravia_8
+                app: media_player.bravia_8
+                watts: sensor.salon_prise_tv_power
+              # Onkyo TX-RZ710 : intégration Onkyo native (entrées, modes d'écoute, signal reçu) ; plus le Chromecast intégré (ampli_salon)
+              - type: avr
+                name: Onkyo TX-RZ710
+                entity: media_player.tx_rz710
+                zone2: media_player.tx_rz710_zone_2
 
           - id: cuisine
             name: Cuisine
@@ -67,13 +80,76 @@ views:
               - {entity: climate.cuisine, name: Radiateurs (Evohome)}
             media:
               - {entity: media_player.cuisine, name: Enceinte, speaker: true}
+            # Électroménager : Miele (intégration miele) pour les 4 gros appareils, prises de courant pour le reste.
+            # ON = appareil sous tension (Miele : état ≠ off ; prises : puissance > seuil, avec maintien contre les cycles du thermostat).
             devices:
-              - type: washer
+              - type: appliance
+                kind: hob
+                name: Plaques de cuisson
+                status: sensor.hob_status
+                plates: [sensor.cuisine_hob_plaque_1, sensor.cuisine_hob_plaque_2, sensor.cuisine_hob_plaque_3, sensor.cuisine_hob_plaque_4]
+                rows:
+                  - {entity: binary_sensor.hob_failure, name: Défaut}
+              - type: appliance
+                kind: dishwasher
                 name: Lave-vaisselle
                 status: sensor.dishwasher_status
-                Programme: sensor.dishwasher_program
-                remaining: sensor.dishwasher_remaining_time
-                end_time: sensor.dishwasher_finish_at
+                program: sensor.dishwasher_program
+                phase: sensor.dishwasher_program_phase
+                remaining: sensor.cuisine_lave_vaisselle_temps_restant     # minutes
+                elapsed: sensor.cuisine_lave_vaisselle_temps_ecoule        # minutes
+                rows:
+                  - {entity: binary_sensor.dishwasher_door, name: Porte}
+                  - {entity: sensor.cuisine_lave_vaisselle_niveau_de_sel, name: Sel}
+                  - {entity: sensor.cuisine_lave_vaisselle_niveau_de_liquide_de_rincage, name: Liquide de rinçage}
+                  - {entity: sensor.dishwasher_energy_consumption, name: Énergie du cycle, digits: 2}
+              - type: appliance
+                kind: steam_oven
+                name: Four vapeur
+                status: sensor.steam_combination_oven_status
+                program: sensor.steam_combination_oven_program
+                phase: sensor.steam_combination_oven_program_phase
+                remaining: sensor.cuisine_four_vapeur_combine_temps_restant
+                elapsed: sensor.cuisine_four_vapeur_combine_temps_ecoule
+                rows:
+                  - {entity: sensor.steam_combination_oven_temperature, name: Température, digits: 0}
+                  - {entity: sensor.cuisine_four_vapeur_combine_temperature_cible, name: Cible, digits: 0}
+                  - {entity: binary_sensor.steam_combination_oven_door, name: Porte}
+              - type: appliance
+                kind: microwave
+                name: Four micro-ondes
+                status: sensor.microwave_combination_oven_status
+                program: sensor.microwave_combination_oven_program
+                phase: sensor.microwave_combination_oven_program_phase
+                remaining: sensor.cuisine_four_micro_ondes_temps_restant
+                elapsed: sensor.cuisine_four_micro_ondes_temps_ecoule
+                rows:
+                  - {entity: sensor.microwave_combination_oven_temperature, name: Température, digits: 0}
+                  - {entity: binary_sensor.microwave_combination_oven_door, name: Porte}
+              - type: appliance
+                kind: toaster
+                name: Grille-pain
+                power: sensor.cuisine_grille_pain_power
+                threshold: 20         # éteint 0 W, grille 780–930 W
+                modes:
+                  - {above: 500, label: Grille}
+              - type: appliance
+                kind: kettle
+                name: Bouilloire
+                power: sensor.cuisine_bouilloire_power
+                threshold: 20         # éteinte 0 W, chauffe 1 000–1 600 W
+                modes:
+                  - {above: 800, label: "Chauffe l'eau"}
+              - type: appliance
+                kind: coffee
+                name: Machine à café à grains
+                power: sensor.cuisine_machine_a_cafe_power
+                threshold: 15         # veille 2–10 W, prête 20–60 W, chauffe 1 000–1 550 W
+                hold: 90
+                modes:
+                  - {above: 400, label: Chauffe}
+                  - {above: 15, label: Prête}
+                  - {above: 1.5, label: Veille, run: false}
 
           - id: salle-a-manger
             name: Salle à manger
@@ -95,8 +171,6 @@ views:
               - {entity: light.jardin_exterieur_porte, name: Porte extérieure}
             climate:
               - {entity: climate.hall_entree, name: Radiateur (Evohome)}
-            cameras:
-              - {entity: camera.sonnette, name: Sonnette}
             sensors:
               - {entity: binary_sensor.hall_entree_detecteur_de_mouvements, name: Mouvement, type: motion}
 
@@ -111,15 +185,47 @@ views:
             temperature: sensor.temp_chauffe_eau
             subtitle: Chaudière, ballon d'eau chaude, lessive
             devices:
-              - type: washer
+              # Lave-linge : intégration Bosch (Home Connect) ; sèche-linge et fer : puissance de la prise
+              - type: appliance
+                kind: washer
                 name: Lave-linge
                 status: sensor.bosch_wav28gh0fg_68a40e728c79_bsh_common_status_operationstate
-                Programme: sensor.bosch_wav28gh0fg_68a40e728c79_selected_program
-                remaining: sensor.temps_restant_machine_a_laver
-                Puissance: sensor.buanderie_machine_a_laver_power
-              - type: dryer
+                power_state: select.bosch_wav28gh0fg_68a40e728c79_bsh_common_setting_powerstate
+                program: sensor.bosch_wav28gh0fg_68a40e728c79_active_program
+                phase: sensor.bosch_wav28gh0fg_68a40e728c79_laundrycare_common_option_processphase
+                remaining: sensor.bosch_wav28gh0fg_68a40e728c79_bsh_common_option_remainingprogramtime   # horodatage de fin
+                progress: sensor.bosch_wav28gh0fg_68a40e728c79_bsh_common_option_programprogress
+                watts: sensor.buanderie_machine_a_laver_power
+                threshold: 20
+                modes:                # régime affiché d'après la prise : chauffe 1 600–2 500 W, essorage 300–700 W, lavage 20–300 W
+                  - {above: 1200, label: "Chauffe de l'eau"}
+                  - {above: 300, label: Essorage}
+                  - {above: 20, label: Lavage}
+                rows:
+                  - {entity: sensor.bosch_wav28gh0fg_68a40e728c79_laundrycare_washer_option_temperature, name: Température, fmt: gc}
+                  - {entity: sensor.bosch_wav28gh0fg_68a40e728c79_laundrycare_washer_option_spinspeed, name: Essorage, fmt: rpm}
+                  - {entity: binary_sensor.bosch_wav28gh0fg_68a40e728c79_bsh_common_status_doorstate, name: Porte}
+                  - {entity: binary_sensor.bosch_wav28gh0fg_68a40e728c79_bsh_common_setting_childlock, name: Sécurité enfants}
+              - type: appliance
+                kind: dryer
                 name: Sèche-linge
-                status: sensor.buanderie_seche_linge_power
+                power: sensor.buanderie_seche_linge_power
+                threshold: 20         # veille 2–5 W, rotation 50–100 W, séchage 200–700 W
+                hold: 120
+                modes:
+                  - {above: 300, label: Séchage (chauffe)}
+                  - {above: 150, label: Séchage}
+                  - {above: 20, label: Rotation · refroidissement}
+                  - {above: 1.5, label: Veille, run: false}
+              - type: appliance
+                kind: iron
+                name: Fer à repasser
+                power: sensor.fer_a_repasser_power
+                threshold: 20
+                hold: 300             # le thermostat coupe et relance la chauffe : on garde ON 5 min après la dernière chauffe
+                modes:                # chauffe 700–3 000 W ; entre deux chauffes : maintien
+                  - {above: 600, label: Chauffe}
+                  - {above: 20, label: Maintien en température}
               - type: boiler
                 name: Chaudière
                 status: binary_sensor.vicare_burner_active
@@ -136,12 +242,12 @@ views:
               - {entity: light.garage, name: Garage}
               - {entity: light.garage_gauche, name: Gauche}
               - {entity: light.garage_droite, name: Droite}
-              - {entity: light.spot_garage, name: Spot}
               - {entity: light.petite_porte, name: Petite porte}
             devices:
               # Tuile voiture Jarvis (profil Model Y dessiné, câble et éclair quand elle charge)
               - &tesla
                 type: car
+                split: true        # même grande tuile que l'onglet Voitures
                 color: "#868d97"   # Quicksilver
                 name: Tesla Model Y · F.R.I.D.A.Y.
                 battery: sensor.f_r_i_d_a_y_niveau_de_la_batterie
@@ -163,6 +269,29 @@ views:
                   - {entity: input_boolean.tesla_solar_charging, name: Charge solaire}
                   - {entity: sensor.tesla_charge_nocturne_necessaire, name: Charge de nuit}
                   - {entity: switch.f_r_i_d_a_y_mode_sentinelle, name: Mode sentinelle}
+              # Mercedes GLA : même grande tuile que l'onglet Voitures
+              - &gla
+                type: gla
+                tab: Mercedes GLA
+                name: Mercedes GLA 200 d
+                color: "#f1f1ee"
+                tank_l: 50
+                stats: sensor.gla_statistiques
+                fuel: sensor.wdc1569081j634452_fuel_level
+                odometer: sensor.wdc1569081j634452_odometer
+                conso_reset: sensor.wdc1569081j634452_liquid_consumption_reset
+                conso_start: sensor.wdc1569081j634452_liquid_consumption_start
+                distance_start: sensor.wdc1569081j634452_distance_start
+                tyres:
+                  - sensor.wdc1569081j634452_tire_pressure_front_left
+                  - sensor.wdc1569081j634452_tire_pressure_front_right
+                  - sensor.wdc1569081j634452_tire_pressure_rear_left
+                  - sensor.wdc1569081j634452_tire_pressure_rear_right
+                eco_acceleration: sensor.wdc1569081j634452_eco_score_acceleration
+                eco_constant: sensor.wdc1569081j634452_eco_score_constant
+                eco_free_wheel: sensor.wdc1569081j634452_eco_score_free_wheel
+                windows: binary_sensor.wdc1569081j634452_windows_closed
+                park_brake: binary_sensor.wdc1569081j634452_park_brake_status
 
           - id: jardin
             name: Jardin
@@ -217,6 +346,8 @@ views:
               - {entity: light.chambre_emma, name: Plafond}
               - {entity: light.chambre_emma_chevet, name: Chevet}
               - {entity: light.chambre_emma_lampe_bureau, name: Lampe de bureau}
+              - {entity: light.mangrove, name: Mangrove}
+              - {entity: light.horizon, name: Horizon}
             climate:
               - {entity: climate.ch_emma, name: Radiateur (Evohome)}
             media:
@@ -233,6 +364,10 @@ views:
               - {entity: climate.ch_louis, name: Radiateur (Evohome)}
             media:
               - {entity: media_player.chambre_louis, name: Enceinte, speaker: true}
+            devices:
+              # PC : allumé si la prise consomme plus de 30 W (éteint ≈ 10 W de veille, allumé 60–330 W)
+              - {type: pc, name: PC de Louis, power: sensor.chambre_louis_pc_louis_power, threshold: 30,
+                 since: sensor.pc_louis_dernier_changement, week: sensor.pc_louis_heures_semaine}
 
           - id: bureau-fabien
             name: Bureau de Fabien
@@ -243,9 +378,21 @@ views:
               - {entity: climate.bureau_fabien, name: Radiateur (Evohome)}
             media:
               - {entity: media_player.bureau_fabien, name: Enceinte, speaker: true}
+            devices:
+              # Radiateur d'appoint Cecotec ReadyWarm Bladeless (Tuya) : pas de mesure de puissance, état d'après Tuya
+              - &cecotec
+                type: appliance
+                kind: heater
+                name: Radiateur Cecotec
+                status: climate.radiateur_bureau_fabien
+                control: climate.radiateur_bureau_fabien   # boutons marche/arrêt, consigne −/+, oscillation
+                rows:
+                  - {entity: climate.radiateur_bureau_fabien, attr: current_temperature, name: Température, unit: " °C"}
 
           - id: chambre-amis
             name: Chambre d'amis
+            covers:
+              - {entity: cover.volet_bureau_gillian, name: Volet du bureau}
             temperature: climate.chambre_amis
             climate:
               - {entity: climate.chambre_amis, name: Radiateur (Evohome)}
@@ -261,6 +408,21 @@ views:
               - {entity: climate.salle_de_bain, name: Radiateur (Evohome)}
             media:
               - {entity: media_player.salle_de_bain, name: Enceinte, speaker: true}
+            devices:
+              # Sèche-serviettes soufflant (prise Fibaro) : soufflant + résistance ≈ 1 500 W, résistance seule ≈ 650 W
+              - &towel_sdb
+                type: appliance
+                kind: towel
+                name: Sèche-serviettes soufflant
+                power: sensor.salle_de_bain_radiateur_power
+                threshold: 20
+                hold: 60
+                modes:
+                  - {above: 1000, label: Soufflant, blow: true}
+                  - {above: 300, label: Sèche-serviettes}
+                rows:
+                  - {entity: switch.salle_de_bain_radiateur, name: Prise, fmt: onoff}
+                  - {entity: sensor.salle_de_bain_radiateur_energy, name: Compteur, digits: 1}
 
           - id: salle-de-douche
             name: Salle de douche
@@ -271,6 +433,21 @@ views:
               - {entity: light.salle_de_douche, name: Plafond}
             media:
               - {entity: media_player.sdd, name: Enceinte, speaker: true}
+            devices:
+              # Sèche-serviettes soufflant (prise Fibaro) : soufflant + résistance ≈ 1 500 W, résistance seule ≈ 650 W
+              - &towel_sdd
+                type: appliance
+                kind: towel
+                name: Sèche-serviettes soufflant
+                power: sensor.salle_de_douche_radiateur_power
+                threshold: 20
+                hold: 60
+                modes:
+                  - {above: 1000, label: Soufflant, blow: true}
+                  - {above: 300, label: Sèche-serviettes}
+                rows:
+                  - {entity: switch.salle_de_douche_radiateur, name: Prise, fmt: onoff}
+                  - {entity: sensor.salle_de_douche_radiateur_energy, name: Compteur, digits: 1}
 
           # ---------------- 2e étage ----------------
           - id: chambre-parentale
@@ -283,24 +460,61 @@ views:
             lights:
               - {entity: light.chambre_grenier_principal, name: Plafond}
               - {entity: light.chambre_grenier_entree, name: Entrée}
-            climate:
-              - {entity: climate.chambre, name: Climatisation, note: "Les changements faits à la télécommande ne remontent pas toujours dans HA."}
             media:
               - {entity: media_player.reveil_chambre_grenier, name: Réveil, speaker: true}
+            # Boutons « Automatisations » de la page de la pièce (service = domaine.service)
+            actions:
+              - {name: Sieste (volets + clim), icon: sofa, service: script.turn_on, data: {entity_id: script.sieste_chambre_grenier}}
+              - {name: Fin de sieste, icon: sunrise, service: script.turn_on, data: {entity_id: script.fin_sieste_chambre_grenier}}
+              - {name: Ouvrir les volets, icon: sunrise, service: cover.open_cover, data: {entity_id: [cover.volet_chambre, cover.volet_velux_chambre]}}
+              - {name: Fermer les volets, icon: moon, service: cover.close_cover, data: {entity_id: [cover.volet_chambre, cover.volet_velux_chambre]}}
+              - {name: "Clim : arrêt", icon: power, service: climate.turn_off, data: {entity_id: climate.chambre}}
+            devices:
+              # Climatisation Panasonic : mêmes commandes que le dashboard Habergy (température, mode, minuterie, sieste)
+              - &ac_chambre
+                type: ac
+                name: Climatisation
+                tab_name: Chambre parentale             # titre dans l'onglet Clim
+                entity: climate.chambre
+                timer: input_datetime.ac_timer          # durée de la sieste
+                nap: script.sieste_chambre_grenier      # ferme volets + clim, arrêt après la durée
+                nap_end: script.fin_sieste_chambre_grenier
+                note: "Les changements faits à la télécommande ne remontent pas toujours dans HA."
+                rows:
+                  - {entity: sensor.chambre_daily_heating_energy, name: "Chauffage aujourd'hui", digits: 2}
+                  - {entity: sensor.chambre_daily_cooling_energy, name: "Froid aujourd'hui", digits: 2}
 
           - id: bureau-gillian
             name: Bureau de Gillian
-            covers:
-              - {entity: cover.volet_bureau_gillian, name: Volet}
             temperature: sensor.temp_bureau_gillian
             lights:
               - {entity: light.grenier, name: Grenier}
-            climate:
-              - {entity: climate.bureau_gillian, name: Climatisation}
             media:
               - {entity: media_player.bureau_gillian, name: Enceinte, speaker: true}
+            devices:
+              - &ac_bureau
+                type: ac
+                name: Climatisation
+                tab_name: Bureau de Gillian             # titre dans l'onglet Clim
+                entity: climate.bureau_gillian
+                rows:
+                  - {entity: sensor.bureau_outside_temperature, name: Extérieur}
+                  - {entity: sensor.bureau_daily_energy, name: "Énergie aujourd'hui", digits: 2}
+
+        # Onglet « Clim » : les deux climatisations Panasonic, accès direct depuis la barre d'onglets
+        ac_page:
+          units:
+            - *ac_chambre
+            - *ac_bureau
 
         heating_page:
+          # Section « Appoints électriques et climatisations » sous les pièces (mêmes tuiles que dans les pièces)
+          extra:
+            - {<<: *towel_sdb, name: Sèche-serviettes · salle de bain}
+            - {<<: *towel_sdd, name: Sèche-serviettes · salle de douche}
+            - {<<: *cecotec, name: Radiateur Cecotec · bureau de Fabien}
+            - {<<: *ac_chambre, name: Clim · chambre parentale}
+            - {<<: *ac_bureau, name: Clim · bureau de Gillian}
           source: climate.home                 # système Evohome : aucune pièce « principale », mode du système avec la chaudière
           source_name: Système Evohome
           boiler_name: Chaudière Viessmann
@@ -341,27 +555,8 @@ views:
         car_page:
           stats: sensor.tesla_statistiques
           car: *tesla
-          gla:
-            tab: Mercedes GLA
-            name: Mercedes GLA 200 d
-            color: "#f1f1ee"
-            tank_l: 50
-            stats: sensor.gla_statistiques
-            fuel: sensor.wdc1569081j634452_fuel_level
-            odometer: sensor.wdc1569081j634452_odometer
-            conso_reset: sensor.wdc1569081j634452_liquid_consumption_reset
-            conso_start: sensor.wdc1569081j634452_liquid_consumption_start
-            distance_start: sensor.wdc1569081j634452_distance_start
-            tyres:
-              - sensor.wdc1569081j634452_tire_pressure_front_left
-              - sensor.wdc1569081j634452_tire_pressure_front_right
-              - sensor.wdc1569081j634452_tire_pressure_rear_left
-              - sensor.wdc1569081j634452_tire_pressure_rear_right
-            eco_acceleration: sensor.wdc1569081j634452_eco_score_acceleration
-            eco_constant: sensor.wdc1569081j634452_eco_score_constant
-            eco_free_wheel: sensor.wdc1569081j634452_eco_score_free_wheel
-            windows: binary_sensor.wdc1569081j634452_windows_closed
-            park_brake: binary_sensor.wdc1569081j634452_park_brake_status
+          more_view: tesla
+          gla: *gla
           # Années sans mesures dans HA : relevés à recopier (Car-Pass, factures d'entretien, app Tesla)
           # history:
           #   - {year: 2024, km: 0, kwh: 0, note: Car-Pass}
@@ -376,6 +571,694 @@ views:
             - {name: Appel de phares, icon: sunrise, entity: button.f_r_i_d_a_y_appel_de_phares, start: button.press}
             - {name: Réveiller, icon: sunrise, entity: button.f_r_i_d_a_y_reveiller, start: button.press}
             - {name: Actualiser les stats, icon: bolt, start: pyscript.tesla_stats_update}
+        # Onglet « Réseau » (ajout Jarvis) : sensor.reseau_netgear (pyscript/netgear_reseau.py).
+        # nodes : key = valeur de « borne » du script ; restart = paramètre de script.restart_wifi.
+        # names : nom affiché à la place du nom réseau (* = début du nom).
+        network_page:
+          stats: sensor.reseau_netgear
+          phone: sensor.connexion_iphone_fabien
+          phone_name: iPhone de Fabien
+          chips:
+            - {entity: sensor.iphone_16_pro_de_fabien_battery_level_2, name: iPhone batterie}
+            - {entity: sensor.iphone_16_pro_de_fabien_battery_state_2, name: iPhone charge}
+            - {entity: sensor.iphone_16_pro_de_fabien_connection_type_2, name: iPhone liaison}
+            - {entity: sensor.iphone_16_pro_de_fabien_bssid_2, name: BSSID}
+          firmware: update.routeur_micrologiciel
+          restart_service: script.restart_wifi
+          restart_all: All
+          nodes:
+            - {key: grenier, name: Satellite grenier, entity: binary_sensor.satellite_chambre_grenier, restart: Grenier, macs: {ip: "192.168.1.2", base: "xx:xx:xx:xx:xx:xx", g2: "xx:xx:xx:xx:xx:xx", g5: "xx:xx:xx:xx:xx:xx", g6: "xx:xx:xx:xx:xx:xx"}}
+            - {key: routeur, name: Routeur, router: true, restart: Router, macs: {ip: "192.168.1.1", base: "xx:xx:xx:xx:xx:xx", g2: "xx:xx:xx:xx:xx:xx", g5: "xx:xx:xx:xx:xx:xx", g6: "xx:xx:xx:xx:xx:xx", other: "xx:xx:xx:xx:xx:xx"}}
+            - {key: bureau, name: Satellite bureau, entity: binary_sensor.satellite_bureau_fabien, restart: Bureau, macs: {ip: "192.168.1.3", base: "xx:xx:xx:xx:xx:xx", g5: "xx:xx:xx:xx:xx:xx", g6: "xx:xx:xx:xx:xx:xx"}}
+          names:
+            am335x-opt: Ampli salon
+            gateway-1237-7928-9554: TaHoma
+            SMA3010541208: Onduleur SMA 208
+            SMA3010541345: Onduleur SMA 345
+            Paradox Security Systems: Alarme Paradox
+            APC: Onduleur UPS
+            HarmonyHub: Télécommande Harmony
+            Honeywell: Thermostat Evohome
+            Viessmann: Chaudière Viessmann
+            HomeWizard: Compteur électrique
+            lenovo: Réveil chambre parents
+            ESP_456283: Radiateur bureau Gillian
+            "BOSCH-*": Lave-linge Bosch
+            "Miele-*": Miele
+            PreserGamerOne: PC Louis
+            LAPTOP-L93I704V: PC portable Fabien
+            "TP-Link-*": Répéteur TP-Link
+            "Sony-BRAVIA*": TV Bravia
+        # Onglet « Plus » (ajout Jarvis) : le reste des vues du dashboard Habergy, en blocs.
+        more_page:
+          views:
+            - id: apercu
+              name: "Aperçu"
+              blocks:
+                - type: "persons"
+                  title: "Présence"
+                  items:
+                    - {"e": "person.fabien"}
+                    - {"e": "person.gillian"}
+                    - {"e": "person.louis"}
+                    - {"e": "person.emma"}
+                - type: "climsum"
+                  title: "Radiateurs"
+                  items:
+                    - {"e": "climate.salon", "n": "Salon"}
+                    - {"e": "climate.cuisine", "n": "Cuisine"}
+                    - {"e": "climate.salle_a_manger", "n": "Salle à Manger"}
+                    - {"e": "climate.hall_entree", "n": "Hall d'Entrée"}
+                    - {"e": "climate.wc_bas", "n": "WC Bas"}
+                    - {"e": "climate.salle_de_bain", "n": "Salle de Bain"}
+                    - {"e": "climate.hall_nuit", "n": "Hall de Nuit"}
+                    - {"e": "climate.polyvalent", "n": "Polyvalent"}
+                    - {"e": "climate.ch_emma", "n": "Ch. Emma"}
+                    - {"e": "climate.ch_louis", "n": "Ch. Louis"}
+                    - {"e": "climate.bureau_fabien", "n": "Bureau Fabien"}
+                    - {"e": "climate.chambre_amis", "n": "Ch. Amis"}
+                - type: "actions"
+                  title: "Commandes rapides"
+                  items:
+                    - {"name": "Allumer toutes les lumières", "service": "light.turn_on", "icon": "light", "data": {"entity_id": "group.my_lights"}, "confirm": true}
+                    - {"name": "Éteindre toutes les lumières", "service": "light.turn_off", "icon": "moon", "data": {"entity_id": "group.my_lights"}, "confirm": true}
+                    - {"name": "Ouvrir les volets", "service": "scene.turn_on", "icon": "sunrise", "data": {"entity_id": "scene.ouverture_volets"}, "confirm": true}
+                    - {"name": "Fermer les volets", "service": "scene.turn_on", "icon": "moon", "data": {"entity_id": "scene.fermeture_volets"}, "confirm": true}
+                - type: "rows"
+                  title: "Maison"
+                  items:
+                    - {"e": "cover.my_shutters", "n": "Tous les volets"}
+                    - {"e": "sensor.net_energy", "n": "Bilan net"}
+                    - {"e": "input_number.min_consommation_nette", "n": "Consommation nette min"}
+                    - {"e": "input_datetime.min_consommation_nette_timestamp", "n": "Min atteint le"}
+                    - {"e": "input_number.max_consommation_nette", "n": "Consommation nette max"}
+                    - {"e": "input_datetime.max_consommation_nette_timestamp", "n": "Max atteint le"}
+                    - {"e": "sensor.temp_chambre_amis", "n": "Chambre d'amis"}
+                    - {"e": "input_boolean.presence_toggle", "n": "Simulation de présence"}
+                - type: "chart"
+                  title: "Extérieur (24 h)"
+                  mean: true
+                  hours: 24
+                  period: "hour"
+                  series:
+                    - {"name": "Extérieur", "e": ["sensor.vicare_outside_temperature"]}
+                - type: "chart"
+                  title: "Rez-de-chaussée (24 h)"
+                  mean: true
+                  hours: 24
+                  period: "hour"
+                  series:
+                    - {"name": "Hall", "e": ["sensor.temp_hall_entree"]}
+                    - {"name": "WC", "e": ["sensor.temp_wc_bas"]}
+                    - {"name": "SàM", "e": ["sensor.temp_salle_a_manger"]}
+                    - {"name": "Salon", "e": ["sensor.temp_salon"]}
+                    - {"name": "Cuisine", "e": ["sensor.temp_cuisine"]}
+                - type: "chart"
+                  title: "1er étage (24 h)"
+                  mean: true
+                  hours: 24
+                  period: "hour"
+                  series:
+                    - {"name": "Hall nuit", "e": ["sensor.temp_hall_nuit"]}
+                    - {"name": "Polyvalent", "e": ["sensor.temp_polyvalent"]}
+                    - {"name": "Emma", "e": ["sensor.temp_chambre_emma"]}
+                    - {"name": "Louis", "e": ["sensor.temp_chambre_louis"]}
+                    - {"name": "Bureau", "e": ["sensor.temp_bureau_fabien"]}
+                    - {"name": "Amis", "e": ["sensor.temp_chambre_amis"]}
+                    - {"name": "SdB", "e": ["sensor.temp_salle_de_bain"]}
+                - type: "chart"
+                  title: "Chambre grenier (24 h)"
+                  mean: true
+                  hours: 24
+                  period: "hour"
+                  series:
+                    - {"name": "Chambre", "e": ["sensor.chambre_inside_temperature"]}
+            - id: electricite
+              name: "Électricité"
+              blocks:
+                - type: "chart"
+                  title: "Aujourd'hui, heure par heure"
+                  unit: "kWh"
+                  period: "hour"
+                  days: 1
+                  selfuse: true
+                  wide: true
+                  series:
+                    - {"name": "Soutirage", "e": ["sensor.p1_meter_3c39e7284d28_total_power_import_t1", "sensor.p1_meter_3c39e7284d28_total_power_import_t2"]}
+                    - {"name": "Injection", "e": ["sensor.p1_meter_3c39e7284d28_total_power_export_t1", "sensor.p1_meter_3c39e7284d28_total_power_export_t2"]}
+                    - {"name": "Production", "e": ["sensor.sb5_0_1av_41_208_total_yield", "sensor.sb5_0_1av_41_345_total_yield"]}
+                - type: "chart"
+                  title: "30 derniers jours"
+                  unit: "kWh"
+                  period: "day"
+                  days: 30
+                  selfuse: true
+                  wide: true
+                  series:
+                    - {"name": "Soutirage", "e": ["sensor.p1_meter_3c39e7284d28_total_power_import_t1", "sensor.p1_meter_3c39e7284d28_total_power_import_t2"]}
+                    - {"name": "Injection", "e": ["sensor.p1_meter_3c39e7284d28_total_power_export_t1", "sensor.p1_meter_3c39e7284d28_total_power_export_t2"]}
+                    - {"name": "Production", "e": ["sensor.sb5_0_1av_41_208_total_yield", "sensor.sb5_0_1av_41_345_total_yield"]}
+                - type: "gauges"
+                  title: "Puissances instantanées"
+                  items:
+                    - {"e": "sensor.p1_meter_3c39e7284d28_active_power", "n": "Réseau (net)", "min": -10000, "max": 15000, "warn_above": 2000, "bad_above": 13000}
+                    - {"e": "sensor.power_home", "n": "Maison", "max": 15000, "warn_above": 5000, "bad_above": 13000}
+                    - {"e": "sensor.solar_production", "n": "Solaire", "max": 10000}
+                    - {"e": "sensor.power_tesla", "n": "Tesla", "max": 11000}
+                    - {"e": "sensor.power_electro", "n": "Électroménager", "max": 4000}
+                    - {"e": "sensor.power_plugs", "n": "Prises", "max": 10000}
+                    - {"e": "sensor.power_heating", "n": "Radiateurs électriques", "max": 4000}
+                    - {"e": "sensor.power_lights", "n": "Éclairage", "max": 2500}
+                    - {"e": "sensor.power_unmanaged", "n": "Non suivi", "max": 5000}
+                - type: "chart"
+                  title: "Appareils : aujourd'hui"
+                  unit: "kWh"
+                  period: "hour"
+                  days: 1
+                  totals: true
+                  series:
+                    - {"name": "Sèche-linge", "e": ["sensor.buanderie_seche_linge_energy"]}
+                    - {"name": "Lave-linge", "e": ["sensor.buanderie_machine_a_laver_energy"]}
+                    - {"name": "Radiateur salle de bain", "e": ["sensor.salle_de_bain_radiateur_energy"]}
+                    - {"name": "Radiateur salle de douche", "e": ["sensor.salle_de_douche_radiateur_energy"]}
+                    - {"name": "F.R.I.D.A.Y.", "e": ["sensor.f_r_i_d_a_y_energie_chargee"]}
+                    - {"name": "Clim chambre", "e": ["sensor.chambre_grenier_climatisation_daily_energy"]}
+                    - {"name": "Clim bureau Gillian", "e": ["sensor.bureau_daily_energy"]}
+                    - {"name": "NAS", "e": ["sensor.prise_nas_energy"]}
+                    - {"name": "TV", "e": ["sensor.salon_prise_tv_energy"]}
+                    - {"name": "Lave-vaisselle", "e": ["sensor.dishwasher_energy_consumption"]}
+                    - {"name": "Frigo buanderie", "e": ["sensor.frigos_buanderie_energy"]}
+                    - {"name": "Pompe à eau jardin", "e": ["sensor.jardin_pompe_a_eau_energy"]}
+                    - {"name": "Machine à café", "e": ["sensor.cuisine_machine_a_cafe_energy"]}
+                    - {"name": "Bouilloire", "e": ["sensor.cuisine_bouilloire_energy"]}
+                    - {"name": "Grille-pain", "e": ["sensor.cuisine_grille_pain_energy"]}
+                    - {"name": "PC Fabien", "e": ["sensor.bureau_fabien_pc_energy"]}
+                    - {"name": "PC Louis", "e": ["sensor.chambre_louis_pc_louis_energy"]}
+                    - {"name": "Fer à repasser", "e": ["sensor.fer_a_repasser_energy"]}
+                - type: "chart"
+                  title: "Appareils : 7 jours"
+                  unit: "kWh"
+                  period: "day"
+                  days: 7
+                  totals: true
+                  series:
+                    - {"name": "Sèche-linge", "e": ["sensor.buanderie_seche_linge_energy"]}
+                    - {"name": "Lave-linge", "e": ["sensor.buanderie_machine_a_laver_energy"]}
+                    - {"name": "Radiateur salle de bain", "e": ["sensor.salle_de_bain_radiateur_energy"]}
+                    - {"name": "Radiateur salle de douche", "e": ["sensor.salle_de_douche_radiateur_energy"]}
+                    - {"name": "F.R.I.D.A.Y.", "e": ["sensor.f_r_i_d_a_y_energie_chargee"]}
+                    - {"name": "Clim chambre", "e": ["sensor.chambre_grenier_climatisation_daily_energy"]}
+                    - {"name": "Clim bureau Gillian", "e": ["sensor.bureau_daily_energy"]}
+                    - {"name": "NAS", "e": ["sensor.prise_nas_energy"]}
+                    - {"name": "TV", "e": ["sensor.salon_prise_tv_energy"]}
+                    - {"name": "Lave-vaisselle", "e": ["sensor.dishwasher_energy_consumption"]}
+                    - {"name": "Frigo buanderie", "e": ["sensor.frigos_buanderie_energy"]}
+                    - {"name": "Pompe à eau jardin", "e": ["sensor.jardin_pompe_a_eau_energy"]}
+                    - {"name": "Machine à café", "e": ["sensor.cuisine_machine_a_cafe_energy"]}
+                    - {"name": "Bouilloire", "e": ["sensor.cuisine_bouilloire_energy"]}
+                    - {"name": "Grille-pain", "e": ["sensor.cuisine_grille_pain_energy"]}
+                    - {"name": "PC Fabien", "e": ["sensor.bureau_fabien_pc_energy"]}
+                    - {"name": "PC Louis", "e": ["sensor.chambre_louis_pc_louis_energy"]}
+                    - {"name": "Fer à repasser", "e": ["sensor.fer_a_repasser_energy"]}
+            - id: solaire
+              name: "Solaire"
+              blocks:
+                - type: "gauges"
+                  title: "Production"
+                  items:
+                    - {"e": "sensor.sb5_0_1av_41_208_grid_power", "n": "Onduleur 1", "max": 5000}
+                    - {"e": "sensor.sb5_0_1av_41_345_grid_power", "n": "Onduleur 2", "max": 5000}
+                    - {"e": "sensor.solar_production", "n": "Total", "max": 10000}
+                - type: "gauges"
+                  title: "Tensions"
+                  items:
+                    - {"e": "sensor.sb5_0_1av_41_208_voltage_l1_safe", "n": "Onduleur 1", "min": 201, "max": 259, "d": 1, "warn_below": 220, "warn_above": 240, "bad_below": 211, "bad_above": 250}
+                    - {"e": "sensor.sb5_0_1av_41_345_voltage_l1_safe", "n": "Onduleur 2", "min": 201, "max": 259, "d": 1, "warn_below": 220, "warn_above": 240, "bad_below": 211, "bad_above": 250}
+                    - {"e": "sensor.p1_meter_3c39e7284d28_active_voltage_l1", "n": "Maison L1", "min": 201, "max": 259, "d": 1, "warn_below": 220, "warn_above": 240, "bad_below": 211, "bad_above": 250}
+                    - {"e": "sensor.p1_meter_3c39e7284d28_active_voltage_l3", "n": "Maison L3", "min": 201, "max": 259, "d": 1, "warn_below": 220, "warn_above": 240, "bad_below": 211, "bad_above": 250}
+                - type: "rows"
+                  title: "Prévisions et décrochages"
+                  items:
+                    - {"e": "counter.decrochage_onduleur_1"}
+                    - {"e": "counter.decrochage_onduleur_2"}
+                    - {"e": "sensor.energy_production_today", "n": "Estimation aujourd'hui"}
+                    - {"e": "sensor.energy_production_today_remaining", "n": "Restant à produire"}
+                    - {"e": "sensor.energy_production_tomorrow", "n": "Estimation demain"}
+                    - {"e": "sensor.power_production_now", "n": "Puissance estimée"}
+                    - {"e": "sensor.energy_current_hour", "n": "Heure en cours"}
+                - type: "chart"
+                  title: "Production par onduleur, 30 jours"
+                  unit: "kWh"
+                  period: "day"
+                  days: 30
+                  wide: true
+                  series:
+                    - {"name": "Onduleur 1", "e": ["sensor.sb5_0_1av_41_208_total_yield"]}
+                    - {"name": "Onduleur 2", "e": ["sensor.sb5_0_1av_41_345_total_yield"]}
+            - id: gaz
+              name: "Gaz"
+              blocks:
+                - type: "gauges"
+                  title: "Citerne"
+                  items:
+                    - {"e": "sensor.gaz_tank_level", "n": "Niveau", "max": 100, "warn_below": 60, "bad_below": 16}
+                - type: "rows"
+                  title: "Relevé"
+                  items:
+                    - {"e": "sensor.gaz_tank_level_date"}
+                    - {"e": "sensor.gaz_scrape_timestamp"}
+                - type: "attrs"
+                  title: "Antargaz"
+                  entity: "sensor.antargaz"
+                  keys: [["date_derniere_livraison", "Dernière livraison"], ["derniere_facture", "Dernière facture"], ["solde_restant", "Solde restant", "EUR"], ["client", "Client"], ["adresse", "Adresse"], ["numero_citerne", "Citerne n°"], ["volume_citerne", "Volume"], ["type_gaz", "Type de gaz"]]
+                - type: "rows"
+                  title: "Consommation ViCare"
+                  items:
+                    - {"e": "sensor.vicare_heating_gas_consumption_today", "n": "Chauffage : aujourd'hui"}
+                    - {"e": "sensor.vicare_hot_water_gas_consumption_today", "n": "Eau chaude : aujourd'hui"}
+                    - {"e": "sensor.vicare_heating_gas_consumption_this_week", "n": "Chauffage : semaine"}
+                    - {"e": "sensor.vicare_hot_water_gas_consumption_this_week", "n": "Eau chaude : semaine"}
+                    - {"e": "sensor.vicare_heating_gas_consumption_this_month", "n": "Chauffage : mois"}
+                    - {"e": "sensor.vicare_hot_water_gas_consumption_this_month", "n": "Eau chaude : mois"}
+                    - {"e": "sensor.vicare_heating_gas_consumption_this_year", "n": "Chauffage : année"}
+                    - {"e": "sensor.vicare_hot_water_gas_consumption_this_year", "n": "Eau chaude : année"}
+                - type: "chart"
+                  title: "Gaz, 14 jours (m³)"
+                  unit: "m³"
+                  period: "day"
+                  days: 14
+                  wide: true
+                  series:
+                    - {"name": "Chauffage", "e": ["sensor.vicare_heating_gas_consumption_today"]}
+                    - {"name": "Eau chaude", "e": ["sensor.vicare_hot_water_gas_consumption_today"]}
+            - id: media
+              name: "Média"
+              blocks:
+                - type: "media"
+                  players: ["media_player.bureau_fabien", "media_player.sdd", "media_player.reveil_chambre_grenier"]
+                  radios: [{"name": "RTL2", "id": "media-source://radio_browser/034d52a3-30dc-4017-8495-004cd65383b1"}, {"name": "France Info", "id": "media-source://radio_browser/1cfb151d-a341-11e9-a787-52543be04c81"}, {"name": "La Première", "id": "media-source://radio_browser/961d37d6-0601-11e8-ae97-52543be04c81"}, {"name": "Classic 21", "id": "media-source://radio_browser/0af512c6-eae5-4875-a206-302dc6a12a64"}]
+                - type: "media"
+                  players: ["media_player.spotify_fabien_preser", "media_player.spotify_emma_preser", "media_player.spotify_lou_p", "media_player.spotify_gillie"]
+                - type: "tts"
+                  title: "Annonce vocale"
+                  engine: "tts.google_translate_fr_com"
+                  players: ["media_player.bureau_fabien", "media_player.sdd", "media_player.reveil_chambre_grenier", "media_player.cuisine", "media_player.salle_de_bain", "media_player.chambre_emma", "media_player.chambre_louis", "media_player.chambre_amis", "media_player.bureau_gillian", "media_player.enceintes_bas"]
+                - type: "rows"
+                  title: "Salon"
+                  items:
+                    - {"e": "select.salon_activities", "n": "Activité Harmony"}
+                    - {"e": "remote.salon", "n": "Télécommande"}
+                    - {"e": "input_select.smart_speakers", "n": "Enceinte préférée"}
+                - type: "gauges"
+                  title: "Imprimante Canon"
+                  items:
+                    - {"e": "sensor.canon_mb2100_series_black_pgbk", "n": "Noir", "max": 100, "warn_below": 20, "bad_below": 10}
+                    - {"e": "sensor.canon_mb2100_series_cyan", "n": "Cyan", "max": 100, "warn_below": 20, "bad_below": 10}
+                    - {"e": "sensor.canon_mb2100_series_magenta", "n": "Magenta", "max": 100, "warn_below": 20, "bad_below": 10}
+                    - {"e": "sensor.canon_mb2100_series_yellow", "n": "Jaune", "max": 100, "warn_below": 20, "bad_below": 10}
+                - type: "rows"
+                  title: "Imprimante"
+                  items:
+                    - {"e": "sensor.canon_mb2100_series"}
+            - id: maison
+              name: "Électroménager"
+              blocks:
+                - type: "rows"
+                  title: "Cuisine"
+                  items:
+                    - {"e": "sensor.microwave_combination_oven_status", "n": "Micro-ondes"}
+                    - {"e": "sensor.steam_combination_oven_status", "n": "Four"}
+                    - {"e": "sensor.hob_status", "n": "Plaques"}
+                - type: "rows"
+                  title: "Buanderie"
+                  items:
+                    - {"e": "sensor.bosch_wav28gh0fg_68a40e728c79_bsh_common_status_operationstate", "n": "Lave-linge"}
+                    - {"e": "switch.buanderie_machine_a_laver_201", "n": "Prise lave-linge", "confirm": true}
+                    - {"e": "switch.buanderie_seche_linge_191", "n": "Prise sèche-linge", "confirm": true}
+                    - {"e": "light.buanderie_fer_a_repasser", "n": "Fer à repasser"}
+                    - {"e": "binary_sensor.vicare_circulation_pump_active", "n": "Circulateur"}
+                - type: "gauges"
+                  title: "Eau chaude"
+                  items:
+                    - {"e": "sensor.temp_chauffe_eau", "n": "Ballon", "max": 70, "d": 1, "warn_below": 40, "bad_above": 60}
+                - type: "actions"
+                  title: "Ballon"
+                  items:
+                    - {"name": "Charge unique du ballon", "service": "button.press", "icon": "fire", "data": {"entity_id": "button.activate_one_time_charge"}, "confirm": true}
+            - id: chambre
+              name: "Chambre"
+              blocks:
+                - type: "rows"
+                  title: "Climatisation"
+                  items:
+                    - {"e": "climate.chambre", "n": "Climatisation"}
+                    - {"e": "input_datetime.ac_timer", "n": "Minuterie clim"}
+                - type: "actions"
+                  title: "Sieste"
+                  items:
+                    - {"name": "Sieste", "service": "script.turn_on", "icon": "moon", "data": {"entity_id": "script.sieste_chambre_grenier"}}
+                    - {"name": "Fin de sieste", "service": "script.turn_on", "icon": "sunrise", "data": {"entity_id": "script.fin_sieste_chambre_grenier"}}
+                - type: "rows"
+                  title: "Humidificateurs"
+                  items:
+                    - {"e": "humidifier.humidificateurs", "n": "Humidificateurs"}
+                    - {"e": "switch.humidificateurs_panel_sound", "n": "Son du panneau"}
+                - type: "rows"
+                  title: "Volets et Velux"
+                  items:
+                    - {"e": "cover.volet_velux_chambre", "n": "Vélux"}
+                    - {"e": "cover.volet_chambre", "n": "Fenêtre"}
+                    - {"e": "cover.velux_chambre", "n": "Vélux Chambre"}
+                - type: "media"
+                  players: ["media_player.reveil_chambre_grenier"]
+            - id: sante
+              name: "Santé"
+              blocks:
+                - type: "rows"
+                  title: "Balance Withings"
+                  items:
+                    - {"e": "sensor.withings_poids", "n": "Poids"}
+                    - {"e": "sensor.withings_taux_de_graisse", "n": "Taux de graisse"}
+                    - {"e": "sensor.withings_heart_pulse", "n": "Heart pulse"}
+                    - {"e": "sensor.withings_masse_musculaire", "n": "Masse musculaire"}
+                    - {"e": "sensor.withings_fat_free_mass", "n": "Fat free mass"}
+                    - {"e": "sensor.withings_bone_mass", "n": "Bone mass"}
+                    - {"e": "sensor.withings_fat_mass", "n": "Fat mass"}
+                - type: "rows"
+                  title: "CPAP (myAir)"
+                  items:
+                    - {"e": "sensor.cpap_total_myair_score"}
+                    - {"e": "sensor.cpap_usage_time"}
+                    - {"e": "sensor.cpap_usage_minutes"}
+                    - {"e": "sensor.cpap_ahi_events_per_hour"}
+                    - {"e": "sensor.cpap_mask_leak"}
+                    - {"e": "sensor.cpap_mask_on_off"}
+                    - {"e": "sensor.cpap_current_data_date"}
+                    - {"e": "sensor.cpap_sleep_data_last_collected"}
+                    - {"e": "sensor.most_recent_sleep_date"}
+            - id: planif
+              name: "Planification"
+              blocks:
+                - type: "rows"
+                  title: "Système"
+                  items:
+                    - {"e": "climate.home", "n": "Mode Système"}
+                    - {"e": "input_select.evohome_select", "n": "Mode demandé"}
+                    - {"e": "sensor.evohome_mode_systeme", "n": "Mode actuel"}
+                    - {"e": "sensor.evohome_schedule_status", "n": "Planification"}
+                    - {"e": "sensor.vicare_outside_temperature", "n": "Extérieur"}
+                    - {"e": "sensor.motion_sensor_air_temperature", "n": "Extérieur garage"}
+                    - {"e": "sensor.e3_vitodens_200_0419_dhw_storage_temperature", "n": "Eau chaude"}
+                    - {"e": "sensor.vicare_supply_temperature", "n": "Départ chaudière"}
+                    - {"e": "binary_sensor.vicare_burner_active", "n": "Brûleur"}
+                    - {"e": "binary_sensor.vicare_circulation_pump_active", "n": "Circulateur"}
+                - type: "rows"
+                  title: "Boost"
+                  items:
+                    - {"e": "input_number.evohome_boost_temp", "n": "Température cible"}
+                    - {"e": "input_select.evohome_boost_duration", "n": "Durée"}
+                - type: "actions"
+                  title: "Plannings"
+                  items:
+                    - {"name": "Synchroniser les planifications", "service": "pyscript.evohome_fetch_schedules", "icon": "bolt"}
+                - type: "schedules"
+                  items:
+                    - {"name": "Salon", "climate": "climate.salon", "sched": "sensor.evohome_sched_salon"}
+                    - {"name": "Cuisine", "climate": "climate.cuisine", "sched": "sensor.evohome_sched_cuisine"}
+                    - {"name": "Salle à manger", "climate": "climate.salle_a_manger", "sched": "sensor.evohome_sched_salle_a_manger"}
+                    - {"name": "Hall d'entrée", "climate": "climate.hall_entree", "sched": "sensor.evohome_sched_hall_entree"}
+                    - {"name": "WC", "climate": "climate.wc_bas", "sched": "sensor.evohome_sched_wc_bas"}
+                    - {"name": "Salle de bain", "climate": "climate.salle_de_bain", "sched": "sensor.evohome_sched_salle_de_bain"}
+                    - {"name": "Hall de nuit", "climate": "climate.hall_nuit", "sched": "sensor.evohome_sched_hall_nuit"}
+                    - {"name": "Polyvalent", "climate": "climate.polyvalent", "sched": "sensor.evohome_sched_polyvalent"}
+                    - {"name": "Chambre d'Emma", "climate": "climate.ch_emma", "sched": "sensor.evohome_sched_ch_emma"}
+                    - {"name": "Chambre de Louis", "climate": "climate.ch_louis", "sched": "sensor.evohome_sched_ch_louis"}
+                    - {"name": "Bureau de Fabien", "climate": "climate.bureau_fabien", "sched": "sensor.evohome_sched_bureau_fabien"}
+                    - {"name": "Chambre d'amis", "climate": "climate.chambre_amis", "sched": "sensor.evohome_sched_ch_amis"}
+            - id: volets
+              name: "Volets auto"
+              blocks:
+                - type: "rows"
+                  title: "Gestion thermique"
+                  items:
+                    - {"e": "input_boolean.gestion_thermique", "n": "Gestion thermique"}
+                    - {"e": "input_number.seuil_chaleur", "n": "Seuil chaleur"}
+                    - {"e": "input_number.seuil_froid", "n": "Seuil froid"}
+                    - {"e": "sensor.vicare_outside_temperature", "n": "Extérieur"}
+                    - {"e": "sensor.t_int_max", "n": "Intérieur max"}
+                - type: "rows"
+                  title: "Aération Velux"
+                  items:
+                    - {"e": "input_datetime.velux_aeration_duration", "n": "Durée"}
+                    - {"e": "timer.velux", "n": "Minuterie"}
+                    - {"e": "binary_sensor.pluie_imminente_2h", "n": "Pluie dans les 2 h"}
+                - type: "actions"
+                  title: "Aération"
+                  items:
+                    - {"name": "Aérer", "service": "script.turn_on", "icon": "sunrise", "data": {"entity_id": "script.start_aeration"}, "confirm": true}
+            - id: tesla
+              name: "Tesla"
+              blocks:
+                - type: "rows"
+                  title: "Véhicule"
+                  items:
+                    - {"e": "input_boolean.tesla_smart_charge", "n": "Smart Charge (maitre)"}
+                    - {"e": "sensor.tesla_dernier_fetch_api", "n": "Dernier fetch Tessie"}
+                    - {"e": "binary_sensor.f_r_i_d_a_y_etat", "n": "Voiture en ligne"}
+                    - {"e": "device_tracker.tesla_y"}
+                    - {"e": "device_tracker.f_r_i_d_a_y_emplacement", "n": "Localisation"}
+                    - {"e": "input_boolean.tesla_night_charge_pending", "n": "Charge HC en cours"}
+                    - {"e": "sensor.f_r_i_d_a_y_niveau_de_la_batterie", "n": "Batterie"}
+                    - {"e": "sensor.f_r_i_d_a_y_charge", "n": "Etat charge"}
+                    - {"e": "binary_sensor.f_r_i_d_a_y_cable_de_charge", "n": "Cable branche"}
+                - type: "actions"
+                  title: "Actualisation"
+                  items:
+                    - {"name": "Actualiser (réveille)", "service": "script.turn_on", "icon": "bolt", "data": {"entity_id": "script.tesla_refresh"}, "confirm": true}
+                    - {"name": "Actualiser sans réveil", "service": "script.turn_on", "icon": "bolt", "data": {"entity_id": "script.tesla_update_no_wake"}}
+                - type: "rows"
+                  title: "Charge nocturne"
+                  items:
+                    - {"e": "sensor.tesla_charge_nocturne_necessaire", "n": "Decision HC"}
+                    - {"e": "sensor.tesla_heures_creuses", "n": "En heures creuses"}
+                    - {"e": "sensor.tesla_duree_charge_nocturne_estimee", "n": "Duree estimee"}
+                    - {"e": "input_number.tesla_soc_cible", "n": "SoC cible nocturne"}
+                    - {"e": "input_number.tesla_soc_solaire_max", "n": "SoC max solaire"}
+                    - {"e": "input_number.tesla_seuil_solaire", "n": "Seuil prevision solaire"}
+                - type: "rows"
+                  title: "Charge en cours"
+                  items:
+                    - {"e": "input_boolean.tesla_solar_charging", "n": "Session solaire active"}
+                    - {"e": "switch.f_r_i_d_a_y_recharge", "n": "Switch charge"}
+                    - {"e": "number.f_r_i_d_a_y_courant_de_recharge", "n": "Amperage commande"}
+                    - {"e": "sensor.tesla_current_charging_amp", "n": "Amperage reel"}
+                    - {"e": "sensor.tesla_derniere_commande_amperage", "n": "Derniere commande amperage"}
+                    - {"e": "number.f_r_i_d_a_y_limite_de_recharge", "n": "Limite SoC"}
+                    - {"e": "sensor.power_tesla", "n": "Puissance charge"}
+                    - {"e": "sensor.f_r_i_d_a_y_energie_ajoutee_derniere_recharge", "n": "Energie ajoutee (session)"}
+                    - {"e": "sensor.f_r_i_d_a_y_temps_avant_la_charge_complete", "n": "Temps restant"}
+                    - {"e": "sensor.f_r_i_d_a_y_vitesse_de_recharge", "n": "Vitesse de charge"}
+                    - {"e": "sensor.f_r_i_d_a_y_tension_du_chargeur", "n": "Charger voltage"}
+                - type: "rows"
+                  title: "Solaire, réseau et limites"
+                  items:
+                    - {"e": "sensor.tesla_optimized_amp", "n": "Amperage optimal solaire"}
+                    - {"e": "sensor.tesla_max_amp_grid", "n": "Amperage max reseau"}
+                    - {"e": "sensor.solar_total", "n": "Production solaire"}
+                    - {"e": "sensor.energy_production_tomorrow", "n": "Prevision solaire demain"}
+                    - {"e": "sensor.p1_meter_3c39e7284d28_active_tariff", "n": "Tarif actif (1=HP, 2=HC)"}
+                    - {"e": "sensor.p1_meter_3c39e7284d28_active_power", "n": "Soutirage reseau"}
+                    - {"e": "input_number.tesla_max_amps", "n": "Amperage max installation"}
+                    - {"e": "input_number.tesla_grid_limit", "n": "Limite puissance compteur"}
+                - type: "rows"
+                  title: "Confort"
+                  items:
+                    - {"e": "climate.f_r_i_d_a_y_climatisation"}
+                    - {"e": "select.f_r_i_d_a_y_siege_chauffant_gauche", "n": "Seat heater front left"}
+                    - {"e": "select.f_r_i_d_a_y_siege_chauffant_droit", "n": "Seat heater front right"}
+                    - {"e": "binary_sensor.f_r_i_d_a_y_siege_chauffant_avant_gauche_automatique", "n": "Auto seat climate left"}
+                    - {"e": "binary_sensor.f_r_i_d_a_y_siege_chauffant_avant_droit_automatique", "n": "Auto seat climate right"}
+                    - {"e": "switch.f_r_i_d_a_y_volant_chauffant", "n": "Steering wheel heater"}
+                    - {"e": "binary_sensor.f_r_i_d_a_y_chauffage_automatique_du_volant", "n": "Auto steering wheel heater"}
+                - type: "rows"
+                  title: "Accès"
+                  items:
+                    - {"e": "lock.f_r_i_d_a_y_verrouillage", "n": "Lock"}
+                    - {"e": "lock.f_r_i_d_a_y_port_de_charge", "n": "Charge cable lock"}
+                    - {"e": "cover.f_r_i_d_a_y_port_de_charge", "n": "Trappe de charge"}
+                    - {"e": "cover.f_r_i_d_a_y_aeration", "n": "Windows"}
+                    - {"e": "button.f_r_i_d_a_y_klaxon", "n": "Klaxonner", "confirm": true}
+                    - {"e": "button.f_r_i_d_a_y_homelink_2", "n": "Homelink", "confirm": true}
+                    - {"e": "button.f_r_i_d_a_y_conduite_sans_cle", "n": "Keyless driving", "confirm": true}
+                    - {"e": "button.f_r_i_d_a_y_pet", "n": "Faire péter"}
+                - type: "rows"
+                  title: "Ouvrants"
+                  items:
+                    - {"e": "binary_sensor.f_r_i_d_a_y_portiere_avant_conducteur", "n": "Porte avant conducteur"}
+                    - {"e": "binary_sensor.f_r_i_d_a_y_portiere_avant_passager", "n": "Porte avant passager"}
+                    - {"e": "binary_sensor.f_r_i_d_a_y_portiere_arriere_conducteur", "n": "Porte arrière conducteur"}
+                    - {"e": "binary_sensor.f_r_i_d_a_y_portiere_arriere_passager", "n": "Porte arrière passager"}
+                    - {"e": "binary_sensor.f_r_i_d_a_y_fenetre_avant_conducteur", "n": "Front driver window"}
+                    - {"e": "binary_sensor.f_r_i_d_a_y_fenetre_avant_passager", "n": "Front passenger window"}
+                    - {"e": "binary_sensor.f_r_i_d_a_y_fenetre_arriere_conducteur", "n": "Rear driver window"}
+                    - {"e": "binary_sensor.f_r_i_d_a_y_fenetre_arriere_passager", "n": "Rear passenger window"}
+                    - {"e": "binary_sensor.f_r_i_d_a_y_conducteur", "n": "User present"}
+                - type: "rows"
+                  title: "Route"
+                  items:
+                    - {"e": "device_tracker.f_r_i_d_a_y_destination", "n": "Trajet"}
+                    - {"e": "sensor.f_r_i_d_a_y_distance_jusqu_a_l_arrivee", "n": "Distance pour arriver"}
+                    - {"e": "sensor.f_r_i_d_a_y_heure_d_arrivee", "n": "Temps pour arriver"}
+                    - {"e": "sensor.f_r_i_d_a_y_temperature_exterieure", "n": "Température extérieure"}
+                    - {"e": "update.f_r_i_d_a_y_mise_a_jour", "n": "Mise à jour"}
+                - type: "media"
+                  players: ["media_player.f_r_i_d_a_y_lecteur_multimedia"]
+            - id: camera
+              name: "Présence et pompe à eau"
+              blocks:
+                - type: "rows"
+                  title: "Pompe à eau"
+                  items:
+                    - {"e": "counter.cycles_pompe_a_eau"}
+                    - {"e": "sensor.jardin_pompe_a_eau_power"}
+                - type: "rows"
+                  title: "Proximité"
+                  items:
+                    - {"e": "zone.home"}
+                    - {"e": "sensor.home_appareil_le_plus_proche", "n": "Appareil le plus proche"}
+                    - {"e": "sensor.home_distance_la_plus_proche", "n": "Distance la plus proche"}
+                    - {"e": "sensor.home_nearest_direction_of_travel", "n": "Nearest direction of travel"}
+                    - {"e": "sensor.home_distance_fabien", "n": "Distance Fabien"}
+                    - {"e": "sensor.home_distance_gillian", "n": "Distance Gillian"}
+                    - {"e": "sensor.home_distance_louis", "n": "Distance Louis"}
+                    - {"e": "sensor.home_distance_emma", "n": "Distance Emma"}
+                    - {"e": "sensor.home_direction_du_deplacement_de_fabien", "n": "Direction du déplacement de Fabien"}
+                    - {"e": "sensor.home_direction_du_deplacement_de_gillian", "n": "Direction du déplacement de Gillian"}
+                    - {"e": "sensor.home_direction_du_deplacement_de_louis", "n": "Direction du déplacement de Louis"}
+                    - {"e": "sensor.home_direction_du_deplacement_de_emma", "n": "Direction du déplacement de Emma"}
+            - id: nas
+              name: "NAS"
+              blocks:
+                - type: "picture"
+                  title: "DiskStation"
+                  url: "/local/nas.png"
+                - type: "rows"
+                  title: "État"
+                  items:
+                    - {"e": "binary_sensor.diskstation_security_status", "n": "Sécurité"}
+                    - {"e": "sensor.diskstation_last_boot"}
+                    - {"e": "sensor.diskstation_temperature"}
+                    - {"e": "sensor.diskstation_disque_1_temperature"}
+                    - {"e": "sensor.diskstation_disque_2_temperature"}
+                    - {"e": "sensor.diskstation_disque_3_temperature"}
+                    - {"e": "sensor.diskstation_disque_4_temperature"}
+                    - {"e": "sensor.diskstation_disque_5_temperature"}
+                    - {"e": "sensor.diskstation_cpu_utilization_total", "n": "Utilisation du processeur (totale)"}
+                    - {"e": "sensor.diskstation_cpu_utilization_user", "n": "Utilisation du processeur (utilisateur)"}
+                    - {"e": "sensor.diskstation_cpu_load_average_5_min", "n": "Charge moyenne du processeur (5 min)"}
+                    - {"e": "sensor.diskstation_cpu_load_average_15_min", "n": "Charge moyenne du processeur (15 min)"}
+                    - {"e": "sensor.diskstation_memory_usage_real", "n": "Utilisation de la mémoire (réelle)"}
+                    - {"e": "sensor.diskstation_memory_available_real", "n": "Mémoire disponible (réelle)"}
+                    - {"e": "sensor.diskstation_memory_available_swap", "n": "Mémoire disponible (swap)"}
+                    - {"e": "sensor.diskstation_memory_total_real", "n": "Mémoire totale (réelle)"}
+                    - {"e": "sensor.diskstation_memory_total_swap", "n": "Mémoire totale (swap)"}
+                    - {"e": "sensor.diskstation_download_throughput", "n": "Débit de téléchargement"}
+                    - {"e": "sensor.diskstation_upload_throughput", "n": "Débit de transfert"}
+            - id: ups
+              name: "Onduleur"
+              blocks:
+                - type: "picture"
+                  title: "Onduleur"
+                  url: "/local/ups.png"
+                - type: "gauges"
+                  title: "Batterie"
+                  items:
+                    - {"e": "sensor.ups_charge_de_la_batterie", "n": "Charge", "max": 100, "warn_below": 50, "bad_below": 20}
+                - type: "rows"
+                  title: "État"
+                  items:
+                    - {"e": "sensor.prise_ups_power", "n": "Puissance"}
+                    - {"e": "sensor.ups_code_d_etat", "n": "Code d'état"}
+                    - {"e": "sensor.ups_etat", "n": "État"}
+                    - {"e": "sensor.ups_autonomie_de_la_batterie", "n": "Autonomie de la batterie"}
+                    - {"e": "sensor.ups_autonomie_de_la_batterie_faible", "n": "Autonomie de la batterie faible"}
+                    - {"e": "sensor.ups_avertissement_consigne_batterie", "n": "Avertissement consigne batterie"}
+                    - {"e": "sensor.ups_chimie_de_la_batterie", "n": "Chimie de la batterie"}
+                    - {"e": "sensor.ups_consigne_de_batterie_faible", "n": "Consigne de batterie faible"}
+                    - {"e": "sensor.ups_delai_d_arret_de_l_onduleur", "n": "Délai d'arrêt de l'onduleur"}
+                    - {"e": "sensor.ups_etat_du_signal_sonore", "n": "État du signal sonore"}
+                    - {"e": "sensor.ups_minuterie_d_arret_de_la_charge", "n": "Minuterie d'arrêt de la charge"}
+                    - {"e": "sensor.ups_minuterie_de_redemarrage_de_la_charge", "n": "Minuterie de redémarrage de la charge"}
+                    - {"e": "sensor.ups_tension_de_la_batterie", "n": "Tension de la batterie"}
+                    - {"e": "sensor.ups_tension_nominale_de_la_batterie", "n": "Tension nominale de la batterie"}
+            - id: awtrix
+              name: "Awtrix"
+              blocks:
+                - type: "rows"
+                  title: "Matrice"
+                  items:
+                    - {"e": "light.matrix", "n": "Affichage"}
+                    - {"e": "input_number.awtrix_app_time_display_duration", "n": "Durée par écran"}
+                    - {"e": "input_boolean.test_notification", "n": "Notification de test"}
+                - type: "rows"
+                  title: "Écrans affichés"
+                  items:
+                    - {"e": "input_boolean.awtrix_toggle_date", "n": "Date App"}
+                    - {"e": "input_boolean.awtrix_toggle_time", "n": "Time App"}
+                    - {"e": "input_boolean.awtrix_toggle_temperature", "n": "Temp App"}
+                    - {"e": "input_boolean.awtrix_toggle_humidity", "n": "Humidity App"}
+                    - {"e": "input_boolean.awtrix_toggle_battery", "n": "Battery App"}
+                    - {"e": "input_boolean.awtrix_toggle_tank", "n": "Propane App"}
+                    - {"e": "input_boolean.awtrix_toggle_tesla", "n": "Tesla Battery"}
+                    - {"e": "input_boolean.awtrix_toggle_tesla_charge", "n": "Tesla Charge"}
+                    - {"e": "input_boolean.awtrix_toggle_mercedes", "n": "Mercedes"}
+                    - {"e": "input_boolean.awtrix_toggle_tony", "n": "Tony"}
+                    - {"e": "input_boolean.awtrix_toggle_trajet_matin_fabien", "n": "Fabien"}
+                    - {"e": "input_boolean.awtrix_toggle_trajet_matin_gillian", "n": "Gillian"}
+                    - {"e": "input_boolean.awtrix_toggle_consommation_nette", "n": "Consommation"}
+                    - {"e": "input_boolean.awtrix_toggle_temperature_exterieure", "n": "Température Ext"}
+                    - {"e": "input_boolean.awtrix_toggle_dishwasher", "n": "Lave Vaisselle"}
+                    - {"e": "input_boolean.awtrix_toggle_machine_a_laver", "n": "Machine à Laver"}
+            - id: tony
+              name: "Tondeuse"
+              blocks:
+                - type: "picture"
+                  title: "Tony"
+                  url: "/local/tony.png"
+                - type: "rows"
+                  title: "Commandes"
+                  items:
+                    - {"e": "lawn_mower.tony", "n": "Tondeuse"}
+                    - {"e": "switch.tony_activer_la_minuterie", "n": "Minuterie"}
+                    - {"e": "select.tony_phares", "n": "Phares"}
+                    - {"e": "button.tony_sync_clock", "n": "Synchroniser l’heure"}
+                - type: "rows"
+                  title: "État"
+                  items:
+                    - {"e": "sensor.tony_batterie", "n": "Batterie"}
+                    - {"e": "sensor.tony_mode", "n": "Mode"}
+                    - {"e": "sensor.tony_error", "n": "Error"}
+                    - {"e": "sensor.tony_restricted_reason", "n": "Restricted reason"}
+                    - {"e": "sensor.tony_prochain_demarrage", "n": "Prochain démarrage"}
+                    - {"e": "binary_sensor.tony_en_charge", "n": "En charge"}
+                    - {"e": "binary_sensor.tony_depart_de_la_base", "n": "Départ de la base"}
+                    - {"e": "calendar.tony"}
+                    - {"e": "device_tracker.tony"}
+                - type: "rows"
+                  title: "Compteurs"
+                  items:
+                    - {"e": "sensor.tony_distance_parcourue_totale", "n": "Distance parcourue totale"}
+                    - {"e": "sensor.tony_nombre_de_cycles_de_charge", "n": "Nombre de cycles de charge"}
+                    - {"e": "sensor.tony_temps_de_charge_total", "n": "Temps de charge total"}
+                    - {"e": "sensor.tony_temps_de_fonctionnement_total", "n": "Temps de fonctionnement total"}
+                    - {"e": "sensor.tony_temps_de_recherche_total", "n": "Temps de recherche total"}
+                    - {"e": "sensor.tony_temps_de_tonte_total", "n": "Temps de tonte total"}
+            - id: poubelles
+              name: "Poubelles"
+              blocks:
+                - type: "bins"
+                  title: "Prochains passages"
+                  entity: "sensor.prochaines_poubelles"
         openings_page:
           rain: binary_sensor.pluie_imminente_2h
           groups:
@@ -393,6 +1276,7 @@ views:
                 - {entity: cover.volet_emma_route, name: Emma · route}
                 - {entity: cover.volet_louis, name: Louis}
                 - {entity: cover.volet_bureau_fabien, name: Bureau de Fabien}
+                - {entity: cover.volet_bureau_gillian, name: Chambre d'amis · bureau}
                 - {entity: cover.volet_salle_de_bain, name: Salle de bain}
                 - {entity: cover.volet_poly_route, name: Polyvalent · route}
                 - {entity: cover.volet_poly_pelouse, name: Polyvalent · pelouse}
@@ -401,7 +1285,6 @@ views:
               covers:
                 - {entity: cover.volet_chambre, name: Chambre parentale}
                 - {entity: cover.volet_velux_chambre, name: Chambre · volet du Velux}
-                - {entity: cover.volet_bureau_gillian, name: Bureau de Gillian}
             - name: Fenêtres de toit
               glyph: weather
               in_all: false
@@ -451,9 +1334,6 @@ views:
         security_page:
           motion:
             - {entity: binary_sensor.hall_entree_detecteur_de_mouvements, name: Hall d'entrée}
-            - {entity: binary_sensor.sonnette_motion, name: Sonnette}
-          cameras:
-            - {entity: camera.sonnette, name: Sonnette, motion: binary_sensor.sonnette_motion, person: binary_sensor.sonnette_person}
           batteries:
             - {entity: sensor.tony_batterie, name: Tondeuse Tony}
             - {entity: sensor.ups_charge_de_la_batterie, name: Onduleur (UPS)}

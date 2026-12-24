@@ -19,3 +19,4 @@
 .dhw.charging .dhw-coil{stroke:var(--hot);filter:drop-shadow(0 0 4px var(--hot))}
 .dhw-status{font-size:12px;font-weight:550;letter-spacing:.02em;color:var(--muted);margin-top:-4px}
 .dhw.charging .dhw-status{color:var(--hot)}
+.heat-extra{margin-top:4px}

@@ -143,7 +143,7 @@ Lumières extérieures allumées au coucher du soleil, éteintes à une heure fi
 |---|---|
 | Trigger allumage | Coucher du soleil (offset +15 min) |
 | Trigger extinction | 23h30 (ou minuit) |
-| Condition allumage | `input_boolean.presence_toggle` = on OU sonnette détecte quelqu'un |
+| Condition allumage | `input_boolean.presence_toggle` = on |
 | Note | À séparer en 2 automations : sunset ON et heure fixe OFF |
 
 ---

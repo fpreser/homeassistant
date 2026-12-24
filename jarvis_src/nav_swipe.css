@@ -1,0 +1,9 @@
+
+/* ---------- Jarvis : barre d'onglets glissable ---------- */
+.nav{flex-wrap:nowrap;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x pan-y}
+.nav.dragging{cursor:grabbing;scroll-behavior:auto;user-select:none;-webkit-user-select:none}
+.nav.dragging button{pointer-events:none}
+.nav-arrow{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:19px;line-height:1;color:var(--muted);background:var(--convex);border:1px solid var(--edge);box-shadow:var(--raised-xs)}
+.nav-arrow:hover{color:var(--ink)}
+.nav-arrow:active{box-shadow:var(--sunken-sm)}
+@media (hover:none),(max-width:480px){.nav-arrow{display:none!important}.nav{-webkit-mask-image:none;mask-image:none;scroll-behavior:auto}}

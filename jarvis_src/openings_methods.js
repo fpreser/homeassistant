@@ -4,7 +4,7 @@
     return (this.openCfg()?.groups || []).map((g, i) => ({...g, index: i, items: listOf(g.covers)}));
   }
   coverText(row, item = {}) {
-    if (!available(row)) return T('Niedostępne');
+    if (!available(row)) return T('Indisponible');
     const fem = coverKind(row, item) === 'roof', pos = coverPos(row);
     if (row.state === 'opening') return 'Ouverture…';
     if (row.state === 'closing') return 'Fermeture…';
@@ -45,7 +45,7 @@
     clearTimeout(this.coverArmTimer);
     const ids = this.coverGroupIds(group);
     if (!ids.length) return;
-    const ok = await this.call(`covers:${key}`, 'cover', cmd === 'open' ? 'open_cover' : 'close_cover', {entity_id: ids}, 'Home Assistant nie przyjął polecenia.');
+    const ok = await this.call(`covers:${key}`, 'cover', cmd === 'open' ? 'open_cover' : 'close_cover', {entity_id: ids}, 'Home Assistant a refusé la commande.');
     if (ok) this.toast(`${cmd === 'open' ? 'Ouverture' : 'Fermeture'} de ${ids.length} ${ids.length > 1 ? 'éléments' : 'élément'}`);
   }
   coverGroupButtons(group, label = '') {

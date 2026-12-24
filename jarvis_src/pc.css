@@ -1,0 +1,12 @@
+/* ---------- Jarvis : tuile PC ---------- */
+.pc-tile{justify-content:flex-start}
+.pc-art{width:100%;max-width:210px;height:auto;color:var(--symbol);margin:4px auto 2px;overflow:visible}
+.pc-art .pc-screen{fill:transparent}
+.pc-art .pc-bars{opacity:.3}
+.pc-art .pc-led{fill:var(--symbol);stroke:none}
+.pc-art .pc-fan{transform-box:fill-box;transform-origin:center}
+.pc-tile.on .pc-art .pc-screen{fill:var(--hot);fill-opacity:.2;stroke:var(--hot);filter:drop-shadow(0 0 6px var(--hot))}
+.pc-tile.on .pc-art .pc-bars{stroke:var(--hot);opacity:1}
+.pc-tile.on .pc-art .pc-led{fill:var(--hot);filter:drop-shadow(0 0 4px var(--hot))}
+.pc-tile.on .pc-art .pc-fan{stroke:var(--hot);animation:orbit 1.2s linear infinite}
+.pc-tile.on .car-status{color:var(--hot)}
